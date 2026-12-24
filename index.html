@@ -3,7 +3,7 @@
 <html lang="pl" data-motyw="jasny">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RizXao9lWTmoX0wvyWHyx4Ymr3dwqZN/SWV8zdS44HU=' 'sha256-iOnlhh40/y2YpNnK9l6nMLIy659xupwRN6YhjPVt1gg=' 'sha256-Jk5b/N5A/faqggaeZqmPxkqKan8UnGe+9aYwiTndLKM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RizXao9lWTmoX0wvyWHyx4Ymr3dwqZN/SWV8zdS44HU=' 'sha256-iOnlhh40/y2YpNnK9l6nMLIy659xupwRN6YhjPVt1gg=' 'sha256-w8wh5O5FCHRNv+8ItW6zX0jRIhiwlK9h8QR9PtLtkuY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikona-180.png">
@@ -1258,19 +1258,35 @@ details.do-sprawdzenia li { margin: 8px 0; }
 .baner-klawisz { font-size: 14px; font-weight: 800; color: var(--tekst3); }
 .dzis-scena { flex: 1 1 480px; max-width: 560px; position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #34543f; container-type: inline-size; }
 .scena-tlo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-/* tablica w klasie: napis kredą (Caveat), wielkość według szerokości sceny */
-.tablica { position: absolute; left: 41%; top: 17%; width: 47%; height: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+/* Tablica (1.7.2): prostokąt elementu to wnętrze tablicy (pole do pisania bez ramy), padding to margines od ramy.
+   Litery i odstępy w jednostkach samej tablicy (container-type: size, cqh = wysokość pola), więc wiersze zawsze mieszczą się
+   w pionie; za szeroki wiersz zmniejsza DT.sceny.dopasuj (zmienna --k), a dopisek ma krótsze warianty (widać jeden).
+   Bez tablicy z klasą wariantu to tablica z obrazu klasy: zielone pole 618–1455 × 138–613 z 1600×900, położone tak,
+   jak „cover” kładzie obraz na scenie (także gdy baner rozciąga scenę wyżej niż 16:9).
+   Najpierw wielkości dla przeglądarek bez jednostek cqh (iOS 15 i starsze), w @supports niżej te właściwe. */
+.tablica { position: absolute; left: 38.625%; top: 15.333%; width: 52.375%; height: 52.889%;
+  padding: 2% 2.5%; container-type: size; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; color: #f4f7f0; font-family: var(--kreda); text-shadow: 0 1px 0 rgba(0, 0, 0, .18);
   --tab-kreska: rgba(244, 247, 240, .8); --tab-wypelnienie: rgba(244, 247, 240, .85); }
-.tablica-duzy { font-size: 44px; font-size: min(44px, 7.9cqw); font-weight: 700; line-height: 1; }
-.tablica-maly { font-size: 23px; font-size: min(23px, 4.1cqw); font-weight: 600; line-height: 1.2; margin-top: 6px; }
-.tablica-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-.tablica-pasek { margin-top: 10px; width: 70%; height: 8px; border-radius: 4px; border: 1.5px solid var(--tab-kreska); position: relative; }
-.tablica-pasek i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--tab-wypelnienie); border-radius: 3px; }
-.tablica-gotowosc { font-size: 21px; font-size: min(21px, 3.8cqw); font-weight: 600; margin-top: 4px; }
+.tablica > * { flex: none; white-space: nowrap; }
+.tablica-duzy { font-size: calc(var(--k, 1) * min(26px, 5.6vw)); font-weight: 700; line-height: 1.05; }
+.tablica-maly { font-size: calc(var(--k, 1) * min(15px, 3.3vw)); font-weight: 600; line-height: 1.2; margin-top: 2px; }
+.tablica-link { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.tablica-pasek { margin-top: 6px; width: 70%; height: 6px; min-height: 4px; border-radius: 99px; border: 1.5px solid var(--tab-kreska); position: relative; }
+.tablica-pasek i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--tab-wypelnienie); border-radius: 99px; }
+.tablica-gotowosc { font-size: calc(var(--k, 1) * min(13px, 2.9vw)); font-weight: 600; line-height: 1.2; margin-top: 4px; }
+@supports (height: 1cqh) {
+  .tablica { --px: max(100cqw / 1600, 100cqh / 900);
+    left: calc(50cqw - 182 * var(--px)); top: calc(50cqh - 312 * var(--px)); width: calc(838 * var(--px)); height: calc(476 * var(--px)); }
+  .tablica-duzy { font-size: calc(var(--k, 1) * 30cqh); }
+  .tablica-maly { font-size: calc(var(--k, 1) * 19cqh); margin-top: 1.3cqh; }
+  .tablica-pasek { margin-top: 4.5cqh; height: 8cqh; }
+  .tablica-gotowosc { font-size: calc(var(--k, 1) * 16cqh); margin-top: 3.5cqh; }
+}
 .scena-papuga { position: absolute; left: 3%; bottom: 2%; height: 80%; width: auto; }
 /* sceny motywów (55-sceny.js); wymiary w procentach i cqw, więc to samo w banerze, na telefonie i w podglądzie motywu */
 .scena { position: relative; overflow: hidden; container-type: inline-size; }
+.scena.dzis-scena { container-type: size; }
 .scena-jasny-en { background: #c9d7e3; }
 .scena-ciemny { background: #16231f; }
 .scena-ciemny .scena-tlo { filter: brightness(.42) saturate(.7) hue-rotate(-12deg); }
@@ -1323,11 +1339,12 @@ details.do-sprawdzenia li { margin: 8px 0; }
 .scena-chmura.ch1 { left: 6%; top: 10%; width: 13%; }
 .scena-chmura.ch2 { left: 29%; top: 22%; width: 8%; }
 .scena-chmura.ch3 { left: 21%; top: 3%; width: 6%; }
-/* tablice rysowane: flipchart w biurze, tablica na sztaludze w parku i na śniegu (z czapą śniegu), nogi pod spodem */
-.tablica.flipchart { left: 43%; top: 12%; width: 48%; height: 52%; background: #fff; border: 3px solid #d3dce2; border-radius: 6px;
+/* tablice rysowane: flipchart w biurze, tablica na sztaludze w parku i na śniegu (z czapą śniegu), nogi pod spodem;
+   od 1.7.2 trochę większe, żeby cztery wiersze kredą były czytelne na telefonie */
+.tablica.flipchart { left: 43%; top: 9%; width: 51%; height: 57%; background: #fff; border: 3px solid #d3dce2; border-radius: 6px;
   box-shadow: 0 5px 0 rgba(37, 49, 58, .14); color: #1d3d5c; text-shadow: none; --tab-kreska: rgba(29, 61, 92, .75); --tab-wypelnienie: rgba(29, 61, 92, .8); }
 .tablica.flipchart::before { content: ""; position: absolute; left: -4%; right: -4%; top: -11px; height: 12px; border-radius: 6px; background: #3d4852; }
-.tablica.sztaluga { left: 45%; top: 13%; width: 46%; height: 50%; background: #2f5847; border: 6px solid #a76b3b; border-radius: 6px; box-shadow: 0 6px 0 rgba(0, 0, 0, .2); }
+.tablica.sztaluga { left: 44%; top: 10%; width: 51%; height: 56%; background: #2f5847; border: 6px solid #a76b3b; border-radius: 6px; box-shadow: 0 6px 0 rgba(0, 0, 0, .2); }
 .scena-ciemny .tablica.sztaluga { background: #264537; border-color: #7a4f2d; color: #eef3ea; }
 .scena-zimowy .tablica.sztaluga::before { content: ""; position: absolute; left: -7%; right: -7%; top: -16px; height: 18px; border-radius: 12px 12px 8px 8px; background: #fff; box-shadow: 0 2px 0 #d6e6f2; }
 .tablica-stojak { position: absolute; top: 50%; bottom: 3%; left: 50%; width: 36%; }
@@ -1336,11 +1353,16 @@ details.do-sprawdzenia li { margin: 8px 0; }
 .tablica-stojak::after { right: 18%; transform: rotate(-8deg); transform-origin: top; }
 .tablica-stojak.flipchart { --noga: #5d6b77; }
 .scena-ciemny .tablica-stojak { --noga: #4e3420; }
-.tablica.na-niebie { left: 38%; top: 5%; width: 58%; height: 44%; color: var(--napis); font-family: var(--czcionka); text-shadow: none; --tab-kreska: currentColor; --tab-wypelnienie: currentColor; }
-.na-niebie .tablica-duzy { font-size: 36px; font-size: min(36px, 6.4cqw); font-weight: 900; letter-spacing: -.3px; }
-.na-niebie .tablica-maly { font-size: 18px; font-size: min(18px, 3.2cqw); font-weight: 800; }
-.na-niebie .tablica-gotowosc { font-size: 16px; font-size: min(16px, 2.9cqw); font-weight: 800; }
+.tablica.na-niebie { left: 38%; top: 4%; width: 58%; height: 46%; padding: 1.5% 2%; color: var(--napis); font-family: var(--czcionka); text-shadow: none; --tab-kreska: currentColor; --tab-wypelnienie: currentColor; }
+.na-niebie .tablica-duzy { font-size: calc(var(--k, 1) * min(24px, 5.2vw)); font-weight: 900; letter-spacing: -.01em; }
+.na-niebie .tablica-maly { font-size: calc(var(--k, 1) * min(14px, 3.1vw)); font-weight: 800; }
+.na-niebie .tablica-gotowosc { font-size: calc(var(--k, 1) * min(12px, 2.7vw)); font-weight: 800; }
 .na-niebie .tablica-pasek { border-width: 2px; }
+@supports (height: 1cqh) {
+  .na-niebie .tablica-duzy { font-size: calc(var(--k, 1) * 28cqh); }
+  .na-niebie .tablica-maly { font-size: calc(var(--k, 1) * 17.5cqh); }
+  .na-niebie .tablica-gotowosc { font-size: calc(var(--k, 1) * 15cqh); }
+}
 
 .sciezka { margin-bottom: 24px; }
 .sciezka-naglowek { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -1983,7 +2005,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
 (function (DT) {
   "use strict";
 
-  DT.wersja = "1.7.1";
+  DT.wersja = "1.7.2";
 
   var MIN = 60 * 1000;
   var GODZ = 60 * MIN;
@@ -4157,6 +4179,20 @@ var DT = typeof DT !== "undefined" ? DT : {};
     }
     var d = U.roznicaDni(teraz, termin);
     return { tekst: en ? d + (d === 1 ? " day" : " days") + " to go!" : "Noch " + d + (d === 1 ? " Tag!" : " Tage!"), rodzaj: "dni", ile: d };
+  };
+
+  // Dopisek pod napisem na tablicy (1.7.2): warianty od najdłuższego, bo na małej tablicy zostaje pierwszy, który się mieści
+  // (DT.sceny.dopasuj). Wariant to lista kawałków: tekst albo {link: tekst} (link do Ustawień, gdzie zmienia się datę).
+  // kiedy: „pt 8.01” (dni) albo „jutro 10:00” (godziny). „Kolokwium” jest rodzaju nijakiego: „kolokwium już było”.
+  P.dopisekTablicy = function (rodzaj, kol, kiedy) {
+    var co = kol ? "kolokwium" : "kartkówka", doCzego = kol ? "kolokwium" : "kartkówki";
+    if (rodzaj === "dni" || rodzaj === "godziny") return [["do " + doCzego + " · " + kiedy], [kiedy]];
+    if (rodzaj === "po") {
+      return [[co + (kol ? " już było · " : " już była · "), { link: "ustaw nową datę" }],
+        [co + (kol ? " minęło · " : " minęła · "), { link: "ustaw datę" }],
+        [{ link: "ustaw nową datę" }]];
+    }
+    return [[{ link: "ustaw datę " + doCzego }], [{ link: "ustaw datę" }]];
   };
 
   // Elementy nauki dnia: przy kolokwium słówka i zadania z zeszytu (tematami), w innych projektach karty z zakresu.
@@ -9985,7 +10021,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
    Jasny: klasa z filmów, napis kredą na tablicy z obrazu. Jasny angielski: biuro Sowy i flipchart na stojaku.
    Nocny: przyciemniony park z księżycem i gwiazdami, tablica na sztaludze. Zimowy: śnieg, choinki i tablica z czapą śniegu.
    Berlin i Londyn: płaskie panoramy w SVG, napis na niebie (czcionka Nunito, kreda Caveat tylko na tablicach).
-   Wszystko jest ozdobą (aria-hidden), poza tablicą z odliczaniem, którą podaje ekran Dziś. */
+   Wszystko jest ozdobą (aria-hidden), poza tablicą z odliczaniem, którą podaje ekran Dziś.
+   1.7.2: napisy na tablicy zawsze w polu do pisania, z marginesem od ramy (S.dopasuj i style .tablica). */
 (function (DT) {
   "use strict";
 
@@ -10046,6 +10083,57 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return el;
   }
 
+  // ---------- napisy na tablicy (1.7.2): zawsze w polu do pisania ----------
+  // Pole do pisania to wnętrze tablicy bez ramy, a padding w CSS to margines od ramy. Litery i odstępy idą w CSS za
+  // wysokością pola (jednostki cqh tablicy), więc wiersze zawsze mieszczą się w pionie. Tu zmniejsza się wiersz szerszy
+  // niż pole (zmienna --k). Dopisek bierze najdłuższy wariant, który mieści się bez zmniejszania albo po zmniejszeniu
+  // najwyżej do 60% i nie poniżej 13 px; gdy żaden, ostatni (najkrótszy), w razie potrzeby zmniejszony do szerokości pola.
+  const MIN_K = 0.6, MIN_PX = 13;
+  function zmniejszDo(el, pole) {
+    el.style.removeProperty("--k");
+    const w = el.getBoundingClientRect().width;
+    const k = w > pole ? pole / w : 1;
+    if (k < 1) el.style.setProperty("--k", k.toFixed(3));
+    return k;
+  }
+  S.dopasuj = function (t) {
+    if (!t || !t.isConnected) return;
+    const s = getComputedStyle(t);
+    const pole = (t.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) * 0.98;
+    if (!(pole > 0)) return;
+    t.querySelectorAll(".tablica-duzy, .tablica-gotowosc").forEach((el) => zmniejszDo(el, pole));
+    const maly = t.querySelector(".tablica-maly");
+    const warianty = maly ? Array.from(maly.querySelectorAll(".tablica-wariant")) : [];
+    if (!warianty.length) { if (maly) zmniejszDo(maly, pole); return; }
+    maly.style.removeProperty("--k");
+    const litera = parseFloat(getComputedStyle(maly).fontSize);
+    const pokaz = (i) => warianty.forEach((w, j) => { w.hidden = j !== i; });
+    for (let i = 0; i < warianty.length; i++) {
+      pokaz(i);
+      const k = zmniejszDo(maly, pole);
+      if (k >= 0.999 || (k >= MIN_K && k * litera >= MIN_PX) || i === warianty.length - 1) return;
+    }
+  };
+  // Dopasowanie przy pierwszym ułożeniu i przy każdej zmianie rozmiaru (ResizeObserver), a po wczytaniu czcionek od nowa.
+  let obserwator = null;
+  const obserwowane = new Set();
+  function pilnuj(t) {
+    if (!window.ResizeObserver) { requestAnimationFrame(() => S.dopasuj(t)); return; }
+    if (!obserwator) {
+      obserwator = new ResizeObserver((wpisy) => wpisy.forEach((w) => {
+        if (w.target.isConnected) S.dopasuj(w.target);
+        else { obserwator.unobserve(w.target); obserwowane.delete(w.target); }
+      }));
+    }
+    obserwowane.forEach((x) => { if (!x.isConnected) { obserwator.unobserve(x); obserwowane.delete(x); } });
+    obserwowane.add(t);
+    obserwator.observe(t);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => S.dopasuj(t));
+  }
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener("loadingdone", () => obserwowane.forEach((t) => S.dopasuj(t)));
+  }
+
   // Scena motywu w elemencie div.<klasa>.scena.scena-<motyw>.
   // o: {tablica: element tablicy (dostaje klasę wariantu), postac: nazwa obrazu postaci albo false, atrybuty: {...}}
   S.scena = function (klasa, motyw, o) {
@@ -10055,6 +10143,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     const tlo = d.obraz ? DT.ui.obraz(d.obraz) : null;
     const tablica = o.tablica || null;
     if (tablica && d.tablica) tablica.classList.add(d.tablica);
+    if (tablica) pilnuj(tablica);
     return h("div." + klasa + ".scena.scena-" + id, o.atrybuty || {},
       d.zima ? zima() : null,
       tlo ? h("img.scena-tlo", { src: tlo, alt: "" }) : null,
@@ -11248,7 +11337,6 @@ var DT = typeof DT !== "undefined" ? DT : {};
     const tab = P.tablica(jezyk, teraz, termin);
     const got = P.gotowosc(projekt, teraz);
     const nast = sc.teraz >= 0 ? sc.przystanki[sc.teraz] : null;
-    const doCzego = kol ? "kolokwium" : "kartkówki";
     let przycisk;
     if (trwa) przycisk = h("button.przycisk.glowny.duzy#zacznij", { type: "button", onclick: () => DT.uklad.idz("sesja") }, "Wróć do sesji", ikona("strzalka"));
     else if (nast) {
@@ -11258,11 +11346,10 @@ var DT = typeof DT !== "undefined" ? DT : {};
       const dalej = kol ? "materialy" : DT.dane.czySlowka(projekt) ? "slowka" : "pisanie";
       przycisk = h("button.przycisk.duzy#zacznij", { type: "button", onclick: () => DT.uklad.idz(dalej) }, "Ćwicz dalej", ikona("strzalka"));
     }
-    let maly;
-    if (tab.rodzaj === "dni") maly = "do " + doCzego + " · " + DT.ui.data(termin);
-    else if (tab.rodzaj === "godziny") maly = "do " + doCzego + " · " + DT.ui.kiedyDalej(termin).replace(",", "");
-    else if (tab.rodzaj === "po") maly = [(kol ? "kolokwium" : "kartkówka") + " już była · ", h("a.tablica-link", { href: "#/ustawienia" }, "ustaw nową datę")];
-    else maly = h("a.tablica-link", { href: "#/ustawienia" }, "ustaw datę " + doCzego);
+    // dopisek w wariantach od najdłuższego: widać jeden, ten, który mieści się na tablicy (DT.sceny.dopasuj)
+    const kiedy = tab.rodzaj === "dni" ? DT.ui.data(termin) : tab.rodzaj === "godziny" ? DT.ui.kiedyDalej(termin).replace(",", "") : "";
+    const maly = P.dopisekTablicy(tab.rodzaj, kol, kiedy).map((w, i) => h("span.tablica-wariant", { hidden: i > 0 },
+      w.map((k) => typeof k === "string" ? k : h("a.tablica-link", { href: "#/ustawienia" }, k.link))));
     // scena według motywu (DT.sceny); w motywie Zimowym w święta i w Nowy Rok życzenia zamiast powitania
     const motyw = DT.app.motyw();
     const powitanie = (motyw === "zimowy" && DT.motywy.zyczenia(jezyk, teraz)) || P.powitanie(jezyk, teraz);
