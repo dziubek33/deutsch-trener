@@ -3,7 +3,7 @@
 <html lang="pl" data-motyw="jasny">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RizXao9lWTmoX0wvyWHyx4Ymr3dwqZN/SWV8zdS44HU=' 'sha256-iOnlhh40/y2YpNnK9l6nMLIy659xupwRN6YhjPVt1gg=' 'sha256-w8wh5O5FCHRNv+8ItW6zX0jRIhiwlK9h8QR9PtLtkuY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RizXao9lWTmoX0wvyWHyx4Ymr3dwqZN/SWV8zdS44HU=' 'sha256-iOnlhh40/y2YpNnK9l6nMLIy659xupwRN6YhjPVt1gg=' 'sha256-svPo6s1og3kfqPrRgYxG+2Ns6wOgoB4Q+uVY21KrazE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikona-180.png">
@@ -577,6 +577,12 @@ details.do-sprawdzenia li { margin: 8px 0; }
 .lista-info { color: var(--tekst2); font-size: .93rem; }
 .karta-panel details { margin-top: 14px; }
 .karta-panel details summary { cursor: pointer; font-weight: 700; color: var(--tekst2); }
+/* synchronizacja z GitHubem (1.8.0): zwinięta część w „Kopia postępu”, domyślnie wyłączona */
+.synchronizacja .sync-status { margin: 10px 0 12px; color: var(--tekst2); font-weight: 700; }
+.synchronizacja .sync-status.blad { color: var(--blad-tekst); }
+.synchronizacja .sync-wlaczona { color: var(--akcent-tekst); }
+.synchronizacja .sync-kroki { margin: 14px 0 0; padding-left: 22px; color: var(--tekst2); font-size: .93rem; }
+.synchronizacja .sync-kroki li { margin: 4px 0; }
 .lista-projektow { list-style: none; padding: 0; margin: 0; }
 .projekt-wiersz { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 2px solid var(--linia); flex-wrap: wrap; }
 .projekt-wiersz.aktywny strong { color: var(--akcent-tekst); }
@@ -2005,7 +2011,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
 (function (DT) {
   "use strict";
 
-  DT.wersja = "1.7.2";
+  DT.wersja = "1.8.0";
 
   var MIN = 60 * 1000;
   var GODZ = 60 * MIN;
@@ -4667,8 +4673,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
   S.zatwierdz = function (projekt, klucz, tak) {
     projekt.zatwierdzoneAI = projekt.zatwierdzoneAI || {};
-    if (tak === false) delete projekt.zatwierdzoneAI[klucz];
-    else projekt.zatwierdzoneAI[klucz] = Date.now();
+    if (tak === false) {
+      delete projekt.zatwierdzoneAI[klucz];
+      // chwila cofnięcia: łączenie z drugim urządzeniem nie przywróci zatwierdzenia (od 1.8.0)
+      if (DT.scalanie) DT.scalanie.cofnij(projekt, "zatwierdzoneAI", klucz);
+    } else projekt.zatwierdzoneAI[klucz] = Date.now();
   };
 
   // Definicje i zdania karty z kluczami i informacją, czy się liczą.
@@ -5604,39 +5613,88 @@ var DT = typeof DT !== "undefined" ? DT : {};
    „Połącz” przy wczytywaniu kopii: karta bierze stan powtórek z nowszej odpowiedzi, a historia odpowiedzi,
    sesje, symulacje, gry i odhaczenia są sumą z obu stron. Postęp oglądania filmów: miejsce z nowszego zapisu. Ustawienia, szablon i nazwa pochodzą z nowszego zapisu.
    Od 1.7.0: ziarenka i czas nauki dziennie (każdy dzień większa wartość), trofea (wcześniejsza chwila zdobycia).
-   Globalne ustawienia urządzenia (motyw, kopie, licznik uruchomień) i aktywny projekt zostają lokalne. */
+   Globalne ustawienia urządzenia (motyw, kopie, licznik uruchomień) i aktywny projekt zostają lokalne.
+   Od 1.8.0 (synchronizacja z GitHubem): wynik nie zależy od kolejności stron (remisy rozstrzyga treść), a cofnięte
+   odhaczenia, zatwierdzenia i „zrobione” oraz wyczyszczone notatki nie wracają z drugiego urządzenia (projekt.cofniete). */
 (function (DT) {
   "use strict";
 
   var U = DT.u;
   var S = {};
 
+  function obiekt(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
   function czasOdpowiedzi(k) { return (k && k.srs && k.srs.ostatnio) || 0; }
 
+  // JSON z kluczami w stałej kolejności: ta sama treść to zawsze ten sam tekst, bez względu na kolejność pól w zapisie.
+  function kanon(x) {
+    if (Array.isArray(x)) return "[" + x.map(function (v) { return kanon(v === undefined ? null : v); }).join(",") + "]";
+    if (obiekt(x)) {
+      return "{" + Object.keys(x).sort().filter(function (k) { return x[k] !== undefined; })
+        .map(function (k) { return JSON.stringify(k) + ":" + kanon(x[k]); }).join(",") + "}";
+    }
+    return JSON.stringify(x === undefined ? null : x);
+  }
+  S.kanon = kanon;
+  function porownaj(x, y) { var a = kanon(x), b = kanon(y); return a < b ? -1 : a > b ? 1 : 0; }
+
   // Suma dwóch list bez duplikatów (wg klucza), posortowana po czasie; n = ile ostatnich zostawić.
-  function suma(a, b, klucz, czas, n) {
+  // lepszy(x, y): przy tym samym kluczu po obu stronach true, gdy y jest pełniejszy (np. sesja „Słówek” dopisywana
+  // po każdej odpowiedzi); bez niego zostaje wpis z pierwszej listy. Od 1.8.0, żeby synchronizacja dawała ten sam wynik
+  // na każdym urządzeniu.
+  function suma(a, b, klucz, czas, n, lepszy) {
     var wynik = [], byly = {};
     (a || []).concat(b || []).forEach(function (x) {
       var k = klucz(x);
-      if (byly[k]) return;
-      byly[k] = true;
+      if (byly.hasOwnProperty(k)) {
+        if (lepszy && lepszy(wynik[byly[k]], x)) wynik[byly[k]] = x;
+        return;
+      }
+      byly[k] = wynik.length;
       wynik.push(x);
     });
-    wynik.sort(function (x, y) { return czas(x) - czas(y); });
+    wynik.sort(function (x, y) { return czas(x) - czas(y) || porownaj(x, y); });
     return n ? wynik.slice(-n) : wynik;
+  }
+
+  // Przy remisie wybór niezależny od kolejności stron (od 1.8.0): synchronizacja na każdym urządzeniu dochodzi do tego samego.
+  function remis(x, y) { return porownaj(y, x) > 0; }
+  // Znacznik z obu stron (odhaczenie, zatwierdzenie): wcześniejsza chwila; brak: ten, który jest; chwila wygrywa z „tak”.
+  function wczesniej(x, y) {
+    if (!x) return y;
+    if (!y) return x;
+    if (typeof x === "number" && typeof y === "number") return Math.min(x, y);
+    return typeof x === "number" ? x : typeof y === "number" ? y : x;
+  }
+  function pelniejszaSesja(x, y) {
+    return (y.koniec || 0) !== (x.koniec || 0) ? (y.koniec || 0) > (x.koniec || 0)
+      : (y.karty || 0) !== (x.karty || 0) ? (y.karty || 0) > (x.karty || 0)
+        : (y.sekundy || 0) !== (x.sekundy || 0) ? (y.sekundy || 0) > (x.sekundy || 0) : remis(x, y);
+  }
+  // wynik próbnego kolokwium zmienia się po samoocenie zadań pisanych (pole zmieniono, od 1.8.0)
+  function nowszyWynik(x, y) {
+    var tx = x.zmieniono || x.t || 0, ty = y.zmieniono || y.t || 0;
+    return ty !== tx ? ty > tx : remis(x, y);
+  }
+
+  // Karta bez części łączonych osobno (historia, notatka): przy tej samej chwili odpowiedzi rozstrzyga treść.
+  function bezSumy(k) {
+    var w = {};
+    for (var x in k) if (x !== "historia" && x !== "notatka" && x !== "notatkaT") w[x] = k[x];
+    return w;
   }
 
   // Postęp jednej karty (obiekty już skopiowane, można je zmieniać).
   S.karta = function (a, b) {
     if (!a || !b) return a || b;
-    var nowsza = czasOdpowiedzi(b) > czasOdpowiedzi(a) ? b : a;
+    var ca = czasOdpowiedzi(a), cb = czasOdpowiedzi(b);
+    var nowsza = cb !== ca ? (cb > ca ? b : a) : (porownaj(bezSumy(b), bezSumy(a)) > 0 ? b : a);
     var wynik = {};
     for (var k in nowsza) wynik[k] = nowsza[k];
     wynik.historia = suma(a.historia, b.historia,
       function (x) { return x.t + "|" + x.tryb + "|" + x.ocena; }, function (x) { return x.t || 0; }, 30);
-    // notatka: nowsza (wg czasu edycji, a bez niego wg nowszej odpowiedzi); pusta nie zastępuje niepustej
+    // notatka: później edytowana, także wyczyszczona (od 1.8.0); bez czasu edycji pusta nie zastępuje niepustej
     var ta = a.notatkaT || 0, tb = b.notatkaT || 0;
-    var zrodlo = !a.notatka ? b : !b.notatka ? a : ta !== tb ? (tb > ta ? b : a) : nowsza;
+    var zrodlo = ta !== tb ? (tb > ta ? b : a) : !a.notatka ? b : !b.notatka ? a : (String(b.notatka) > String(a.notatka) ? b : a);
     wynik.notatka = zrodlo.notatka || "";
     if (zrodlo.notatkaT) wynik.notatkaT = zrodlo.notatkaT; else delete wynik.notatkaT;
     return wynik;
@@ -5665,28 +5723,67 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return w;
   }
 
+  // Cofnięcia z obu stron (od 1.8.0): {rodzaj: {id: chwila}}, przy każdym późniejsza chwila.
+  S.RODZAJE_COFNIEC = ["weryfikacja", "zatwierdzoneAI", "gram", "etapy", "gotowe"];
+  function scalCofniete(a, b) {
+    var w = {};
+    [a, b].forEach(function (c) {
+      if (!obiekt(c)) return;
+      Object.keys(c).forEach(function (r) {
+        if (!obiekt(c[r])) return;
+        Object.keys(c[r]).forEach(function (id) {
+          var t = c[r][id];
+          if (typeof t === "number" && isFinite(t) && t > 0) (w[r] = w[r] || {})[id] = Math.max(w[r][id] || 0, t);
+        });
+      });
+    });
+    return Object.keys(w).length ? w : null;
+  }
+  S.scalCofniete = scalCofniete;
+
+  // Znaczniki (id → chwila albo „tak”) z obu stron: suma, przy obu stronach wcześniejsza chwila. Znacznik z chwilą
+  // nie późniejszą niż cofnięcie (cof[id]) się nie liczy, a ten bez chwili przegrywa z każdym cofnięciem.
+  function znaczniki(ma, mb, cof) {
+    var w = {};
+    [ma, mb].forEach(function (m) {
+      if (!obiekt(m)) return;
+      Object.keys(m).forEach(function (id) {
+        var v = m[id];
+        if (!v) return;
+        if (cof && cof[id] >= (typeof v === "number" ? v : 0)) return;
+        w[id] = wczesniej(w[id], v);
+      });
+    });
+    return w;
+  }
+  S.znaczniki = znaczniki;
+
+  // Cofnięcie znacznika (odhaczenie karty, zatwierdzenie treści od AI, „zrobione” w materiałach) w chwili teraz:
+  // łączenie z drugim urządzeniem nie przywróci znacznika sprzed tej chwili.
+  S.cofnij = function (projekt, rodzaj, id, teraz) {
+    var c = projekt.cofniete = obiekt(projekt.cofniete) ? projekt.cofniete : {};
+    var r = c[rodzaj] = obiekt(c[rodzaj]) ? c[rodzaj] : {};
+    r[id] = Math.max(r[id] || 0, teraz || Date.now());
+  };
+
   // Postęp materiałów kolokwium: przerobione tematy i etapy tekstów to suma (z wcześniejszym czasem),
-  // wypowiedź pisemna: nowsza wersja tekstu, a „gotowe” zostaje, jeśli było po którejś stronie.
-  S.kolokwium = function (a, b) {
+  // wypowiedź pisemna: nowsza wersja tekstu, a „gotowe” zostaje, jeśli było po którejś stronie (i nie cofnięto go później).
+  S.kolokwium = function (a, b, cof) {
     if (!a || !b) return a || b;
+    cof = cof || {};
     var w = {};
     [a, b].forEach(function (x) { Object.keys(x).forEach(function (k) { if (!(k in w)) w[k] = x[k]; }); });
-    ["gram", "etapy"].forEach(function (k) {
-      var m = {};
-      [a[k] || {}, b[k] || {}].forEach(function (x) {
-        Object.keys(x).forEach(function (id) { m[id] = m[id] ? Math.min(m[id], x[id]) : x[id]; });
-      });
-      w[k] = m;
-    });
+    ["gram", "etapy"].forEach(function (k) { w[k] = znaczniki(a[k], b[k], cof[k]); });
     var wa = a.wyp || {}, wb = b.wyp || {}, wyp = {};
     Object.keys(wa).concat(Object.keys(wb)).forEach(function (id) {
       if (wyp[id]) return;
       var x = wa[id], y = wb[id];
-      var n = !x ? y : !y ? x : ((y.t || 0) > (x.t || 0) ? y : x);
+      var n = !x ? y : !y ? x : (y.t || 0) !== (x.t || 0) ? ((y.t || 0) > (x.t || 0) ? y : x) : (porownaj(y, x) > 0 ? y : x);
       var kopia = {};
       for (var q in n) kopia[q] = n[q];
-      var gotowe = [x && x.gotowe, y && y.gotowe].filter(Boolean);
-      if (gotowe.length) kopia.gotowe = Math.min.apply(null, gotowe);
+      var cg = (cof.gotowe || {})[id] || 0;
+      var gotowe = [x && x.gotowe, y && y.gotowe].filter(function (g) { return typeof g === "number" && g > cg; });
+      if (gotowe.length) kopia.gotowe = Math.min.apply(null, gotowe); else delete kopia.gotowe;
       wyp[id] = kopia;
     });
     w.wyp = wyp;
@@ -5711,13 +5808,16 @@ var DT = typeof DT !== "undefined" ? DT : {};
       if (!p.postep[id]) p.postep[id] = S.karta(pa[id], pb[id]);
     });
 
-    p.weryfikacja = {};
-    [a.weryfikacja || {}, b.weryfikacja || {}].forEach(function (w) {
-      Object.keys(w).forEach(function (id) { if (!p.weryfikacja[id]) p.weryfikacja[id] = w[id]; });
-    });
+    // cofnięte znaczniki (od 1.8.0): późniejsza chwila cofnięcia
+    var cof = scalCofniete(a.cofniete, b.cofniete);
+    if (cof) p.cofniete = cof; else delete p.cofniete;
+    cof = cof || {};
+    // odhaczenia: suma, przy obu stronach wcześniejsza chwila (bez cofniętych)
+    p.weryfikacja = znaczniki(a.weryfikacja, b.weryfikacja, cof.weryfikacja);
 
-    p.sesje = suma(a.sesje, b.sesje, function (x) { return x.start + "|" + x.tryb; }, function (x) { return x.start || 0; });
-    p.symulacje = suma(a.symulacje, b.symulacje, function (x) { return x.t + "|" + x.tryb; }, function (x) { return x.t || 0; });
+    // ta sama sesja po obu stronach: dłuższa (późniejszy koniec, więcej kart); wynik testu: później poprawiony
+    p.sesje = suma(a.sesje, b.sesje, function (x) { return x.start + "|" + x.tryb; }, function (x) { return x.start || 0; }, 0, pelniejszaSesja);
+    p.symulacje = suma(a.symulacje, b.symulacje, function (x) { return x.t + "|" + x.tryb; }, function (x) { return x.t || 0; }, 0, nowszyWynik);
     // czas nauki dziennie (od 1.7.0): każdy dzień większa wartość, potem uzupełniony z połączonych sesji
     if (a.czasNauki || b.czasNauki) {
       var cz = {};
@@ -5733,12 +5833,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
     var g = gry(a.gry, b.gry);
     if (g) p.gry = g;
-    var kol = S.kolokwium(a.kolokwium, b.kolokwium);
+    var kol = S.kolokwium(a.kolokwium, b.kolokwium, cof);
     if (kol) p.kolokwium = kol;
 
-    // zatwierdzenia treści od AI: suma; Twoje poprawki: nowsze
-    var za = a.zatwierdzoneAI || {}, zb = b.zatwierdzoneAI || {}, zatw = {};
-    Object.keys(za).concat(Object.keys(zb)).forEach(function (kl) { zatw[kl] = za[kl] || zb[kl]; });
+    // zatwierdzenia treści od AI: suma (przy obu stronach wcześniejsza chwila); Twoje poprawki: nowsze
+    var zatw = znaczniki(a.zatwierdzoneAI, b.zatwierdzoneAI, cof.zatwierdzoneAI);
     if (Object.keys(zatw).length) p.zatwierdzoneAI = zatw; else delete p.zatwierdzoneAI;
     var pa2 = a.poprawkiAI || {}, pb2 = b.poprawkiAI || {}, popr = {};
     Object.keys(pa2).concat(Object.keys(pb2)).forEach(function (kl) {
@@ -6017,6 +6116,10 @@ var DT = typeof DT !== "undefined" ? DT : {};
       if (!obiekt(p) || !napis(p.id)) zly = "projekt " + (i + 1);
       else if (p.postep != null && !obiekt(p.postep)) zly = "postęp";
       else if (p.weryfikacja != null && !obiekt(p.weryfikacja)) zly = "weryfikacja";
+      else if (p.cofniete != null && (!obiekt(p.cofniete) || Object.keys(p.cofniete).some(function (r) {
+        var c = p.cofniete[r];
+        return !obiekt(c) || Object.keys(c).some(function (id) { return typeof c[id] !== "number" || !isFinite(c[id]); });
+      }))) zly = "cofnięcia";
       else if (!lista(p.sesje) || !lista(p.symulacje) || !lista(p.podgrupyWlasne)) zly = "historia";
       else if (p.definicja != null && (!obiekt(p.definicja) || !Array.isArray(p.definicja.karty) || !p.definicja.karty.every(M.poprawnaKarta) ||
         !poprawneZadania(p.definicja.zadania) || !M.poprawnyMaterial(p.definicja.material))) zly = "karty projektu „" + p.nazwa + "”";
@@ -6034,6 +6137,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
     });
     return zly;
   }
+
+  // Ta sama kontrola budowy dla pliku postępu w repozytorium na GitHubie (DT.synchronizacja, od 1.8.0).
+  M.bladStanu = bladStanu;
 
   function poprawneWbudowane(l) {
     return Array.isArray(l) && l.every(M.poprawnyProjekt);
@@ -6396,6 +6502,545 @@ var DT = typeof DT !== "undefined" ? DT : {};
   };
 
   DT.gry = G;
+})(DT);
+
+/* ---- 48-synchronizacja.js ---- */
+/* Poliglota: synchronizacja postępu przez prywatne repozytorium na GitHubie (od 1.8.0), bez DOM.
+   Działa dopiero wtedy, gdy na urządzeniu są zapisane repozytorium i token: wcześniej aplikacja w ogóle nie łączy się z siecią.
+   Plik poliglota-postep.json w repozytorium ma tylko postęp: odpowiedzi i powtórki kart (z notatkami), odhaczenia, sesje,
+   wyniki testów, czas nauki dziennie, gry i rekordy, trofea, ziarenka (z celem dnia), przejście talii w „Słówkach”,
+   postęp materiałów i filmów. Nigdy karty, materiały, nazwy projektów, filmy, nagrania, token ani ustawienia (projektów
+   i tego urządzenia: data kolokwium, plan, motyw, kopia w pliku, aktywny projekt; każde urządzenie ma swoje, jak dotąd).
+   Łączenie jak „Połącz” (DT.scalanie): z pliku do aplikacji w miejscu (te same obiekty, więc nauka, która właśnie trwa,
+   zapisuje dalej tam, gdzie trzeba), a do pliku suma ze wszystkich urządzeń, także projektów, których to urządzenie nie ma.
+   Jedyny adres w sieci: Y.API (CSP każdej paczki pozwala tylko na niego, sprawdza to zbuduj.py). */
+(function (DT) {
+  "use strict";
+
+  var U = DT.u;
+  var Y = {};
+  Y.API = "https://api.github.com";
+  Y.PLIK = "poliglota-postep.json";
+  Y.FORMAT = "poliglota-postep-github";
+  Y.WERSJA = 1;
+  // Ustawienia synchronizacji tego urządzenia (repozytorium, ostatnia synchronizacja, ostatni błąd) i osobno sam token.
+  // Oba klucze są poza stanem aplikacji, więc nie trafiają ani do kopii w pliku, ani do pliku postępu.
+  Y.KLUCZ = "deutsch-trener/github/v1";
+  Y.KLUCZ_TOKENU = "deutsch-trener/github/token";
+  // Ile razy próbować zapisu, gdy inne urządzenie zapisało plik w tej samej chwili (konflikt wersji pliku).
+  Y.PROBY = 3;
+
+  // Pola projektu w pliku postępu. Każde łączy się tak samo bez względu na kolejność stron (DT.scalanie), więc dwa
+  // urządzenia dochodzą do tego samego pliku i nie nadpisują go sobie na zmianę. Bez ustawień i rundy „Słówek” w toku:
+  // te biorą się z nowszego zapisu, a przy synchronizacji każde urządzenie jest „nowsze” u siebie.
+  // wyczyszczono: chwila „Wyczyść postęp projektu” (bez niej wyczyszczony postęp wróciłby z innego urządzenia);
+  // cofniete: chwile cofnięcia odhaczeń, zatwierdzeń i „zrobione” (DT.scalanie.cofnij).
+  Y.POLA = ["postep", "weryfikacja", "sesje", "symulacje", "czasNauki", "trofea", "gry", "kolokwium",
+    "slowkaPrzerobione", "zatwierdzoneAI", "uznaneTlumaczenia", "cofniete", "wyczyszczono"];
+  // Wspólne dla wszystkich projektów.
+  Y.WSPOLNE = ["ziarenka", "trofea", "filmy"];
+
+  function obiekt(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  function wlasne(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function pusty(x) { return x == null || (Array.isArray(x) ? !x.length : obiekt(x) && !Object.keys(x).length); }
+
+  // ---------- ustawienia tego urządzenia ----------
+  function ls() {
+    try { return typeof localStorage !== "undefined" ? localStorage : null; } catch (e) { return null; }
+  }
+
+  // {repo, ostatnia: chwila udanej synchronizacji, blad: {kod, opis, t}}; bez tokenu (Y.token()).
+  Y.ustawienia = function () {
+    var s = ls(), u = null;
+    try { u = s ? JSON.parse(s.getItem(Y.KLUCZ) || "null") : null; } catch (e) { u = null; }
+    u = obiekt(u) ? u : {};
+    return {
+      repo: typeof u.repo === "string" && Y.repo(u.repo) ? Y.repo(u.repo) : null,
+      ostatnia: typeof u.ostatnia === "number" ? u.ostatnia : null,
+      blad: obiekt(u.blad) && typeof u.blad.opis === "string" ? u.blad : null
+    };
+  };
+
+  Y.zapiszUstawienia = function (zmiany) {
+    var s = ls();
+    if (!s) return false;
+    var u = Y.ustawienia();
+    Object.keys(zmiany || {}).forEach(function (k) { if (k !== "token") u[k] = zmiany[k]; });
+    try { s.setItem(Y.KLUCZ, JSON.stringify(u)); return true; } catch (e) { return false; }
+  };
+
+  Y.token = function () {
+    var s = ls();
+    try { var t = s ? s.getItem(Y.KLUCZ_TOKENU) : null; return Y.poprawnyToken(t) ? t : null; } catch (e) { return null; }
+  };
+
+  Y.zapiszToken = function (token) {
+    var s = ls();
+    if (!s || !Y.poprawnyToken(token)) return false;
+    try { s.setItem(Y.KLUCZ_TOKENU, token); return true; } catch (e) { return false; }
+  };
+
+  // Synchronizacja włączona na tym urządzeniu: jest repozytorium i token.
+  Y.wlaczona = function () { return !!(Y.ustawienia().repo && Y.token()); };
+
+  // „Odłącz to urządzenie”: token i ustawienia znikają z tego urządzenia; postęp zostaje tutaj i w repozytorium.
+  Y.odlacz = function () {
+    var s = ls();
+    if (!s) return;
+    try { s.removeItem(Y.KLUCZ_TOKENU); } catch (e) { /* nic */ }
+    try { s.removeItem(Y.KLUCZ); } catch (e) { /* nic */ }
+  };
+
+  // „właściciel/nazwa”; przyjmuje też wklejony adres repozytorium (github.com/właściciel/nazwa, z .git na końcu).
+  Y.repo = function (tekst) {
+    var t = String(tekst == null ? "" : tekst).trim()
+      .replace(/^(?:https?:\/\/)?(?:www\.)?github\.com\//i, "").replace(/\.git$/i, "").replace(/\/+$/, "");
+    var m = /^([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))\/([A-Za-z0-9._-]{1,100})$/.exec(t);
+    return m && m[2] !== "." && m[2] !== ".." ? m[1] + "/" + m[2] : null;
+  };
+
+  // Token z GitHuba (fine-grained „github_pat_…” albo klasyczny „ghp_…”): same litery, cyfry i podkreślenia.
+  Y.poprawnyToken = function (t) { return typeof t === "string" && /^[A-Za-z0-9_]{20,255}$/.test(t); };
+
+  // ---------- tekst pliku: UTF-8 i base64 (API GitHuba przesyła treść pliku w base64) ----------
+  var ZNAKI = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  var INDEKS = {};
+  for (var zi = 0; zi < ZNAKI.length; zi++) INDEKS[ZNAKI.charAt(zi)] = zi;
+
+  function doUtf8(s) {
+    var b = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+        var d = s.charCodeAt(i + 1);
+        if (d >= 0xdc00 && d <= 0xdfff) { c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00); i++; }
+      }
+      if (c < 0x80) b.push(c);
+      else if (c < 0x800) b.push(0xc0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) b.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else b.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return b;
+  }
+
+  function zUtf8(b) {
+    var s = "", kawalek = [], i = 0, n = b.length;
+    while (i < n) {
+      var c = b[i++];
+      if (c >= 0xf0) {
+        c = (((c & 7) << 18) | ((b[i++] & 63) << 12) | ((b[i++] & 63) << 6) | (b[i++] & 63)) - 0x10000;
+        kawalek.push(0xd800 + (c >> 10), 0xdc00 + (c & 1023));
+      } else if (c >= 0xe0) kawalek.push(((c & 15) << 12) | ((b[i++] & 63) << 6) | (b[i++] & 63));
+      else if (c >= 0xc0) kawalek.push(((c & 31) << 6) | (b[i++] & 63));
+      else kawalek.push(c);
+      if (kawalek.length >= 8192) { s += String.fromCharCode.apply(null, kawalek); kawalek = []; }
+    }
+    return s + String.fromCharCode.apply(null, kawalek);
+  }
+
+  Y.doBase64 = function (tekst) {
+    var b = doUtf8(String(tekst)), w = [], i = 0, n;
+    for (; i + 2 < b.length; i += 3) {
+      n = (b[i] << 16) | (b[i + 1] << 8) | b[i + 2];
+      w.push(ZNAKI.charAt(n >> 18), ZNAKI.charAt((n >> 12) & 63), ZNAKI.charAt((n >> 6) & 63), ZNAKI.charAt(n & 63));
+    }
+    if (b.length - i === 1) {
+      n = b[i] << 16;
+      w.push(ZNAKI.charAt(n >> 18), ZNAKI.charAt((n >> 12) & 63), "==");
+    } else if (b.length - i === 2) {
+      n = (b[i] << 16) | (b[i + 1] << 8);
+      w.push(ZNAKI.charAt(n >> 18), ZNAKI.charAt((n >> 12) & 63), ZNAKI.charAt((n >> 6) & 63), "=");
+    }
+    return w.join("");
+  };
+
+  // Tekst z base64 (GitHub łamie go co 60 znaków); zły zapis: null.
+  Y.zBase64 = function (b64) {
+    var t = String(b64 == null ? "" : b64).replace(/\s+/g, "");
+    if (t.length % 4 || !/^[A-Za-z0-9+\/]*={0,2}$/.test(t)) return null;
+    var b = [];
+    for (var i = 0; i < t.length; i += 4) {
+      var n = (INDEKS[t.charAt(i)] << 18) | (INDEKS[t.charAt(i + 1)] << 12) |
+        ((INDEKS[t.charAt(i + 2)] || 0) << 6) | (INDEKS[t.charAt(i + 3)] || 0);
+      b.push((n >> 16) & 255);
+      if (t.charAt(i + 2) !== "=") b.push((n >> 8) & 255);
+      if (t.charAt(i + 3) !== "=") b.push(n & 255);
+    }
+    return zUtf8(b);
+  };
+
+  // ---------- plik postępu ----------
+  // JSON z kluczami w stałej kolejności: ten sam postęp to zawsze ten sam tekst (porównanie bez zbędnych zapisów na GitHubie).
+  Y.kanon = DT.scalanie.kanon;
+
+  // Kolejność list w pliku: wg czasu, przy tej samej chwili wg treści (zawsze ta sama).
+  function poCzasie(pole) {
+    return function (x, y) {
+      var r = ((x && x[pole]) || 0) - ((y && y[pole]) || 0);
+      if (r) return r;
+      var a = Y.kanon(x), b = Y.kanon(y);
+      return a < b ? -1 : a > b ? 1 : 0;
+    };
+  }
+
+  // Plik w jednej, stałej postaci: tylko pola postępu, bez pustych, projekty wg id, listy wg czasu.
+  function przytnij(o) {
+    var w = { format: Y.FORMAT, wersja: Y.WERSJA, zapisano: typeof o.zapisano === "number" ? o.zapisano : null, projekty: [] };
+    (o.projekty || []).forEach(function (p) {
+      if (!obiekt(p) || typeof p.id !== "string" || !p.id) return;
+      var q = { id: p.id };
+      Y.POLA.forEach(function (k) { if (!pusty(p[k])) q[k] = p[k]; });
+      if (q.sesje) q.sesje = q.sesje.slice().sort(poCzasie("start"));
+      if (q.symulacje) q.symulacje = q.symulacje.slice().sort(poCzasie("t"));
+      if (q.uznaneTlumaczenia) {
+        var u = {};
+        Object.keys(q.uznaneTlumaczenia).forEach(function (id) { u[id] = q.uznaneTlumaczenia[id].slice().sort(); });
+        q.uznaneTlumaczenia = u;
+      }
+      w.projekty.push(q);
+    });
+    w.projekty.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+    Y.WSPOLNE.forEach(function (k) { if (!pusty(o[k])) w[k] = o[k]; });
+    return w;
+  }
+
+  // Postęp ze stanu aplikacji (kopie, stanu nie zmienia).
+  Y.wyciag = function (stan) {
+    var o = { zapisano: stan.zapisano || null, projekty: [] };
+    (stan.projekty || []).forEach(function (p) {
+      if (!obiekt(p) || typeof p.id !== "string") return;
+      var q = { id: p.id };
+      Y.POLA.forEach(function (k) { if (p[k] !== undefined) q[k] = U.klon(p[k]); });
+      o.projekty.push(q);
+    });
+    Y.WSPOLNE.forEach(function (k) { if (stan[k] != null) o[k] = U.klon(stan[k]); });
+    return przytnij(o);
+  };
+
+  // Treść pliku do porównań (bez chwili zapisu).
+  function tresc(o) {
+    var w = { projekty: o.projekty || [] };
+    Y.WSPOLNE.forEach(function (k) { if (o[k] !== undefined) w[k] = o[k]; });
+    return Y.kanon(w);
+  }
+  Y.tresc = tresc;
+
+  // Tekst pliku w repozytorium.
+  Y.tekstPliku = function (o) { return Y.kanon(przytnij(o)) + "\n"; };
+
+  // Budowa pliku z repozytorium (te same kontrole co kopia w pliku i pola postępu). Zwraca opis błędu albo null.
+  Y.bladPliku = function (o) {
+    if (!obiekt(o) || o.format !== Y.FORMAT || !Array.isArray(o.projekty)) return "format";
+    var b = DT.magazyn.bladStanu(o);
+    if (b) return b;
+    var zly = null;
+    o.projekty.some(function (p) {
+      ["gry", "kolokwium", "zatwierdzoneAI"].forEach(function (k) { if (p[k] != null && !obiekt(p[k])) zly = k; });
+      if (p.wyczyszczono != null && !(typeof p.wyczyszczono === "number" && isFinite(p.wyczyszczono))) zly = "wyczyszczono";
+      return !!zly;
+    });
+    return zly;
+  };
+
+  // Tekst pliku z repozytorium → plik postępu; pusty plik: null (jak brak pliku). Zły plik: wyjątek z kodem.
+  Y.czytajPlik = function (tekst) {
+    if (typeof tekst !== "string") throw Y.blad("plik");
+    if (tekst.length > DT.magazyn.MAX_ROZMIAR) throw Y.blad("duzy");
+    if (!tekst.trim()) return null;
+    var o;
+    try { o = JSON.parse(tekst); } catch (e) { throw Y.blad("plik"); }
+    if (obiekt(o) && o.format === Y.FORMAT && typeof o.wersja === "number" && o.wersja > Y.WERSJA) throw Y.blad("nowszy");
+    if (Y.bladPliku(o)) throw Y.blad("plik");
+    return przytnij(o);
+  };
+
+  // ---------- łączenie ----------
+  // Postęp projektu po „Wyczyść postęp” w chwili t (kopia, bez zmian w p): zostaje tylko nauka od tej chwili.
+  function poCzyszczeniu(p, t) {
+    var w = {};
+    Object.keys(p).forEach(function (k) { w[k] = p[k]; });
+    var post = {};
+    Object.keys(p.postep || {}).forEach(function (id) {
+      var k = p.postep[id];
+      if (!obiekt(k)) return;
+      var hist = (k.historia || []).filter(function (x) { return x && (x.t || 0) >= t; });
+      var srs = obiekt(k.srs) && (k.srs.ostatnio || 0) >= t;
+      var notatka = !!k.notatka && (k.notatkaT || 0) >= t;
+      if (!hist.length && !srs && !notatka) return;
+      var n = {};
+      Object.keys(k).forEach(function (x) { n[x] = k[x]; });
+      n.historia = hist;
+      if (!srs) n.srs = DT.srs.nowyStan();
+      if (!notatka) { n.notatka = ""; delete n.notatkaT; }
+      post[id] = n;
+    });
+    w.postep = post;
+    var poT = function (o, czy) {
+      if (!obiekt(o)) return o;
+      var r = {};
+      Object.keys(o).forEach(function (k) { if (czy(o[k], k)) r[k] = o[k]; });
+      return r;
+    };
+    var liczba = function (v) { return typeof v === "number" ? v : 0; };
+    w.weryfikacja = poT(p.weryfikacja, function (v) { return liczba(v) >= t; });
+    w.trofea = poT(p.trofea, function (v) { return liczba(v) >= t; });
+    w.slowkaPrzerobione = poT(p.slowkaPrzerobione, function (v) { return Math.abs(liczba(v)) >= t; });
+    var dzien = U.kluczDnia(t);
+    w.czasNauki = poT(p.czasNauki, function (v, d) { return d > dzien; });
+    w.sesje = (p.sesje || []).filter(function (s) { return s && (s.start || 0) >= t; });
+    w.symulacje = (p.symulacje || []).filter(function (s) { return s && (s.t || 0) >= t; });
+    return w;
+  }
+
+  // Projekt z dwóch stron (a: to urządzenie albo jego wyciąg, b: z pliku): jak „Połącz”, z „Wyczyść postęp” po każdej stronie.
+  function projekt(a, b, bNowszy) {
+    var t = Math.max(a.wyczyszczono || 0, b.wyczyszczono || 0);
+    var r = DT.scalanie.projekt(t > (a.wyczyszczono || 0) ? poCzyszczeniu(a, t) : a,
+      t > (b.wyczyszczono || 0) ? poCzyszczeniu(b, t) : b, bNowszy);
+    if (t) r.wyczyszczono = t;
+    return r;
+  }
+
+  function wspolne(k, a, b) {
+    if (a == null) return U.klon(b);
+    if (b == null) return a;
+    if (k === "ziarenka") return DT.ziarenka.scal(a, b);
+    if (k === "trofea") return DT.trofea.scal(a, b);
+    return DT.filmy.scalPostep(a, b);
+  }
+
+  // Suma dwóch plików postępu (wyciąg z tego urządzenia i plik z repozytorium): projekty z obu stron, także te, których
+  // jedno z urządzeń nie ma. Kolejność stron nie zmienia wyniku (każde urządzenie dochodzi do tego samego pliku).
+  Y.polacz = function (a, b) {
+    a = U.klon(a);
+    b = U.klon(b);
+    var bNowszy = (b.zapisano || 0) > (a.zapisano || 0);
+    var zB = {}, uzyte = {}, wynik = [];
+    (b.projekty || []).forEach(function (q) { zB[q.id] = q; });
+    (a.projekty || []).forEach(function (p) {
+      var q = zB[p.id];
+      if (!q) { wynik.push(p); return; }
+      uzyte[p.id] = true;
+      wynik.push(projekt(p, q, bNowszy));
+    });
+    (b.projekty || []).forEach(function (q) { if (!uzyte[q.id]) wynik.push(q); });
+    var o = { zapisano: Math.max(a.zapisano || 0, b.zapisano || 0) || null, projekty: wynik };
+    Y.WSPOLNE.forEach(function (k) { var m = wspolne(k, a[k], b[k]); if (m !== undefined) o[k] = m; });
+    return przytnij(o);
+  };
+
+  // Nowy plik do repozytorium: postęp z tego urządzenia połączony z plikiem z repozytorium (albo sam, gdy pliku nie ma).
+  Y.nowyPlik = function (stan, plik) {
+    var lok = Y.wyciag(stan);
+    return plik ? Y.polacz(lok, plik) : lok;
+  };
+
+  // Cel staje się (głęboko) taki jak źródło, z zachowaniem istniejących obiektów i list celu: kod, który trzyma do nich
+  // odwołanie (np. otwarta wypowiedź pisemna albo sesja „Słówek”), zapisuje dalej do stanu aplikacji.
+  function wNaMiejscu(cel, zr) {
+    if (cel === zr) return;
+    if (Array.isArray(cel)) {
+      var l = zr.slice();
+      cel.length = 0;
+      for (var i = 0; i < l.length; i++) cel.push(l[i]);
+      return;
+    }
+    Object.keys(cel).forEach(function (k) { if (!wlasne(zr, k)) delete cel[k]; });
+    Object.keys(zr).forEach(function (k) {
+      var a = cel[k], b = zr[k];
+      if (a === b) return;
+      if ((obiekt(a) && obiekt(b)) || (Array.isArray(a) && Array.isArray(b))) wNaMiejscu(a, b);
+      else cel[k] = b;
+    });
+  }
+  Y.wNaMiejscu = wNaMiejscu;
+
+  // Postęp z pliku do stanu aplikacji, w miejscu: projekty, których na tym urządzeniu nie ma, zostają tylko w pliku.
+  // Ustawienia (projektów i stan.globalne), aktywny projekt, karty i nazwy projektów zostają bez zmian.
+  // Zwraca true, gdy w aplikacji coś się zmieniło.
+  Y.zastosuj = function (stan, plik) {
+    if (!plik || !stan) return false;
+    var przed = tresc(Y.wyciag(stan));
+    var bNowszy = (plik.zapisano || 0) > (stan.zapisano || 0);
+    var zPliku = {};
+    (plik.projekty || []).forEach(function (q) { zPliku[q.id] = q; });
+    (stan.projekty || []).forEach(function (p) {
+      var q = obiekt(p) && wlasne(zPliku, p.id) ? zPliku[p.id] : null;
+      if (!q) return;
+      var uznane = JSON.stringify(p.uznaneTlumaczenia || null);
+      var r = projekt(p, U.klon(q), bNowszy);
+      Y.POLA.forEach(function (k) {
+        var a = p[k], b = r[k];
+        if (b === undefined) { if (a !== undefined && !pusty(a)) delete p[k]; return; }
+        if (a === b) return;
+        if ((obiekt(a) && obiekt(b)) || (Array.isArray(a) && Array.isArray(b))) wNaMiejscu(a, b);
+        else p[k] = b;
+      });
+      // uznane tłumaczenia z innego urządzenia: indeks odpowiedzi liczy się od nowa
+      if (JSON.stringify(p.uznaneTlumaczenia || null) !== uznane) p.tlumaczeniaRev = (p.tlumaczeniaRev || 0) + 1;
+    });
+    Y.WSPOLNE.forEach(function (k) {
+      if (plik[k] == null) return;
+      var m = wspolne(k, stan[k], U.klon(plik[k]));
+      if (m === undefined || m === stan[k]) return;
+      if (obiekt(stan[k]) && obiekt(m)) wNaMiejscu(stan[k], m); else stan[k] = m;
+    });
+    if ((plik.zapisano || 0) > (stan.zapisano || 0)) stan.zapisano = plik.zapisano;
+    return tresc(Y.wyciag(stan)) !== przed;
+  };
+
+  // ---------- błędy (po polsku; nigdy z tokenem) ----------
+  Y.BLEDY = {
+    siec: "Brak połączenia z GitHubem (brak internetu?). Postęp jest zapisany na tym urządzeniu, a synchronizacja ruszy sama przy następnej okazji.",
+    token: "GitHub nie przyjął tokenu: wygasł albo jest błędny. Utwórz nowy token i wklej go tutaj.",
+    brakRepo: "Nie widzę tego repozytorium. Sprawdź nazwę (właściciel/nazwa) i czy token ma dostęp właśnie do niego.",
+    dostep: "Token nie ma dostępu do tego repozytorium. Przy tokenie wybierz to repozytorium i uprawnienie „Contents: Read and write”.",
+    zapis: "Token pozwala tylko czytać. Ustaw przy nim „Contents: Read and write” albo utwórz nowy token.",
+    publiczne: "To repozytorium jest publiczne, a postęp zapisuję tylko w prywatnym. Zmień je na prywatne (Settings → Change visibility) albo wybierz inne.",
+    limit: "GitHub chwilowo ogranicza liczbę zapytań. Synchronizacja spróbuje później.",
+    konflikt: "Inne urządzenie zapisywało postęp w tej samej chwili. Synchronizacja spróbuje jeszcze raz przy następnej okazji.",
+    serwer: "GitHub ma chwilowe problemy. Synchronizacja spróbuje później.",
+    plik: "Plik poliglota-postep.json w repozytorium jest uszkodzony albo nie pochodzi z Poligloty, więc go nie zmieniam.",
+    nowszy: "Plik postępu zapisała nowsza wersja Poligloty. Zaktualizuj aplikację na tym urządzeniu.",
+    duzy: "Plik postępu w repozytorium jest za duży (ponad 20 MB).",
+    inny: "Synchronizacja się nie udała: GitHub odpowiedział nietypowo. Spróbuj jeszcze raz później."
+  };
+  Y.blad = function (kod, status) {
+    var e = new Error(Y.BLEDY[kod] || Y.BLEDY.inny);
+    e.kod = Y.BLEDY[kod] ? kod : "inny";
+    e.opis = e.message + (e.kod === "inny" && status ? " (kod " + status + ")" : "");
+    return e;
+  };
+
+  // ---------- GitHub ----------
+  // Zapytania do API GitHuba: tylko adres Y.API, bez ciasteczek i bez pamięci podręcznej (zawsze najnowsza wersja pliku).
+  function klient(o) {
+    var baza = Y.API + "/repos/" + o.repo.split("/").map(encodeURIComponent).join("/");
+    function zapytanie(metoda, sciezka, cialo) {
+      var naglowki = { Accept: "application/vnd.github+json", Authorization: "Bearer " + o.token };
+      var init = { method: metoda, headers: naglowki, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" };
+      if (cialo !== undefined) {
+        naglowki["Content-Type"] = "application/json";
+        init.body = JSON.stringify(cialo);
+      }
+      var odp;
+      try { odp = o.fetch(baza + sciezka, init); } catch (e) { return Promise.reject(Y.blad("siec")); }
+      return Promise.resolve(odp).then(function (r) {
+        return r.text().then(function (t) {
+          var j = null;
+          try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+          return { status: r.status, json: j, limit: r.headers && r.headers.get ? r.headers.get("x-ratelimit-remaining") : null };
+        });
+      }).then(null, function () { throw Y.blad("siec"); });
+    }
+    function wspolny(r) {
+      if (r.status === 401) return Y.blad("token");
+      var wiadomosc = obiekt(r.json) && typeof r.json.message === "string" ? r.json.message : "";
+      if (r.status === 429 || (r.status === 403 && (r.limit === "0" || /rate limit/i.test(wiadomosc)))) return Y.blad("limit");
+      if (r.status >= 500) return Y.blad("serwer");
+      return null;
+    }
+    return {
+      repo: function () {
+        return zapytanie("GET", "").then(function (r) {
+          var e = wspolny(r);
+          if (e) throw e;
+          if (r.status === 404) throw Y.blad("brakRepo");
+          if (r.status === 403) throw Y.blad("dostep");
+          if (r.status !== 200 || !obiekt(r.json)) throw Y.blad("inny", r.status);
+          return { prywatne: r.json.private === true };
+        });
+      },
+      // {sha, tekst} albo null (pliku jeszcze nie ma, także w pustym repozytorium)
+      plik: function () {
+        return zapytanie("GET", "/contents/" + Y.PLIK).then(function (r) {
+          var e = wspolny(r);
+          if (e) throw e;
+          if (r.status === 404) return null;
+          if (r.status === 403) throw Y.blad("dostep");
+          if (r.status !== 200 || !obiekt(r.json) || r.json.type !== "file" || typeof r.json.sha !== "string") throw Y.blad(r.status === 200 ? "plik" : "inny", r.status);
+          var sha = r.json.sha;
+          if (r.json.encoding === "base64" && typeof r.json.content === "string" && (r.json.content || !r.json.size)) {
+            var tekst = Y.zBase64(r.json.content);
+            if (tekst === null) throw Y.blad("plik");
+            return { sha: sha, tekst: tekst };
+          }
+          // plik ponad 1 MB: treść osobno, z obiektu git (do 100 MB)
+          return zapytanie("GET", "/git/blobs/" + sha).then(function (b) {
+            var e2 = wspolny(b);
+            if (e2) throw e2;
+            if (b.status !== 200 || !obiekt(b.json) || b.json.encoding !== "base64") throw Y.blad("inny", b.status);
+            var t2 = Y.zBase64(b.json.content);
+            if (t2 === null) throw Y.blad("plik");
+            return { sha: sha, tekst: t2 };
+          });
+        });
+      },
+      zapisz: function (tekst, sha, wiadomosc) {
+        var cialo = { message: wiadomosc, content: Y.doBase64(tekst) };
+        if (sha) cialo.sha = sha;
+        return zapytanie("PUT", "/contents/" + Y.PLIK, cialo).then(function (r) {
+          var e = wspolny(r);
+          if (e) throw e;
+          if (r.status === 200 || r.status === 201) return r.json && r.json.content && r.json.content.sha;
+          if (r.status === 409 || r.status === 422) throw Y.blad("konflikt");
+          if (r.status === 403) throw Y.blad("zapis");
+          if (r.status === 404) throw Y.blad("brakRepo");
+          throw Y.blad("inny", r.status);
+        });
+      }
+    };
+  }
+
+  // Jedna synchronizacja: repozytorium musi być prywatne (sprawdzane za każdym razem), potem pobranie pliku, połączenie
+  // i zapis z wersją pliku (sha). Gdy inne urządzenie zapisało plik w tej samej chwili: pobranie i połączenie od nowa
+  // (najwyżej Y.PROBY razy).
+  // o: {repo, token, fetch, stan: () → stan aplikacji, wolno: () → czy można teraz zmienić stan aplikacji,
+  //     poZmianie: () → po zmianie stanu z pliku, urzadzenie: "komputer"|"telefon",
+  //     pamiec: {} z poprzedniej synchronizacji (wersja pliku i chwila zapisu stanu): gdy od niej nic się nie zmieniło
+  //     ani tutaj, ani w repozytorium, nie ma czego łączyć}
+  // Wynik (Promise): {pobrano: zmiany z innych urządzeń są już w aplikacji, czeka: plik do połączenia w spokojnej chwili,
+  //   wyslano: zapisano nowy plik w repozytorium}. Błąd: Error z polami kod i opis.
+  Y.synchronizuj = function (o) {
+    var gh = klient(o);
+    var wynik = { pobrano: false, czeka: null, wyslano: false };
+    var wiadomosc = "Poliglota " + DT.wersja + ": postęp (" + (o.urzadzenie || "urządzenie") + ")";
+    var pamiec = o.pamiec || {};
+    function zapamietaj(sha) {
+      pamiec.sha = sha || null;
+      pamiec.zapisano = o.stan().zapisano || null;
+      pamiec.czeka = !!wynik.czeka;
+      return wynik;
+    }
+    function proba(n) {
+      return gh.plik().then(function (z) {
+        var stan = o.stan();
+        if (z && pamiec.sha === z.sha && !pamiec.czeka && pamiec.zapisano === (stan.zapisano || null)) return wynik;
+        var plik = z ? Y.czytajPlik(z.tekst) : null;
+        if (plik) {
+          if (!o.wolno || o.wolno()) {
+            wynik.czeka = null;
+            if (Y.zastosuj(stan, plik)) { wynik.pobrano = true; if (o.poZmianie) o.poZmianie(); }
+          } else wynik.czeka = plik;
+        }
+        var nowy = Y.nowyPlik(o.stan(), plik);
+        if (plik && tresc(nowy) === tresc(plik)) return zapamietaj(z.sha);
+        return gh.zapisz(Y.tekstPliku(nowy), z && z.sha, wiadomosc).then(function (sha) {
+          wynik.wyslano = true;
+          return zapamietaj(sha);
+        }, function (e) {
+          if (e && e.kod === "konflikt" && n < Y.PROBY) return proba(n + 1);
+          throw e;
+        });
+      });
+    }
+    return gh.repo().then(function (r) {
+      if (!r.prywatne) throw Y.blad("publiczne");
+      return proba(1);
+    });
+  };
+
+  DT.synchronizacja = Y;
 })(DT);
 
 /* ---- 49-filmy.js ---- */
@@ -7307,11 +7952,14 @@ var DT = typeof DT !== "undefined" ? DT : {};
     else if (poz.typ === "wyp") { var w = s.wyp[poz.id] = s.wyp[poz.id] || {}; w.gotowe = w.gotowe || teraz; w.t = w.t || teraz; }
   };
 
-  K.cofnij = function (projekt, poz) {
+  K.cofnij = function (projekt, poz, teraz) {
     var s = K.stan(projekt);
+    var rodzaj = poz.typ === "gram" ? "gram" : poz.typ === "tekst" ? "etapy" : poz.typ === "wyp" ? "gotowe" : null;
     if (poz.typ === "gram") delete s.gram[poz.id];
     else if (poz.typ === "tekst") delete s.etapy[poz.id];
     else if (poz.typ === "wyp" && s.wyp[poz.id]) delete s.wyp[poz.id].gotowe;
+    // chwila cofnięcia: łączenie z drugim urządzeniem nie przywróci „zrobione” (od 1.8.0)
+    if (rodzaj && DT.scalanie) DT.scalanie.cofnij(projekt, rodzaj, poz.id, teraz);
   };
 
   // Rozkłada pozostałe pozycje równo na dni do terminu: ile na dziś, żeby zdążyć (z tym, co już dziś zrobione).
@@ -9146,6 +9794,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
     L.odswiezNaglowek(nazwaEkranu, def);
     L.odswiezBaner();
     L.odswiezDolnyPasek(nazwaEkranu);
+    // postęp z innego urządzenia pobrany w czasie nauki (synchronizacja z GitHubem): łączy się przed rysowaniem ekranu
+    if (DT.synchronizacjaApp) DT.synchronizacjaApp.przedEkranem();
     const kont = DT.ui.wyczysc(document.getElementById("ekran"));
     kont.className = "ekran ekran-" + ekran;
     // tryb skupienia (sesja nauki bez menu i chipów) włącza sam ekran sesji, każdy inny ekran zaczyna bez niego
@@ -13334,6 +13984,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
       return { typ: c.typ, tytul: c.tytul, punkty: ps.reduce((a, p) => a + p.punkty, 0), max: ps.reduce((a, p) => a + p.max, 0) };
     });
     rekord.bledy = pozycje.filter((p) => p.id && p.ocenione !== false && p.punkty < p.max).map((p) => ({ id: p.id, pole: p.typ }));
+    // chwila ostatniej zmiany wyniku (samoocena zadań pisanych): synchronizacja i „Połącz” biorą nowszy wynik
+    rekord.zmieniono = Date.now();
     DT.app.zmieniono();
   }
 
@@ -13963,7 +14615,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
           const cb = h("input", { type: "checkbox", checked: !!projekt.weryfikacja[k.id], "aria-label": "Sprawdzone: " + k.klucz,
             onclick: (e) => e.stopPropagation(),
             onchange: (e) => {
-              if (e.target.checked) projekt.weryfikacja[k.id] = Date.now(); else delete projekt.weryfikacja[k.id];
+              if (e.target.checked) projekt.weryfikacja[k.id] = Date.now();
+              else { delete projekt.weryfikacja[k.id]; DT.scalanie.cofnij(projekt, "weryfikacja", k.id); }
               licznik.textContent = odhaczone() + " / " + karty.length;
               DT.app.zmieniono();
             } });
@@ -14353,15 +15006,20 @@ var DT = typeof DT !== "undefined" ? DT : {};
         h("ul.lista-info",
           h("li", "Ostatni zapis w przeglądarce: " + (DT.app.stan.zapisano ? DT.ui.dataGodzina(DT.app.stan.zapisano) : "jeszcze nie")),
           h("li", "Uruchomienia aplikacji z tym samym postępem: " + (g.uruchomienia || 1) + (g.pierwszeUruchomienie ? " (od " + DT.ui.dataGodzina(g.pierwszeUruchomienie) + ")" : ""))),
+        // synchronizacja z GitHubem (od 1.8.0): zwinięta, domyślnie wyłączona
+        DT.synchronizacjaApp && DT.synchronizacjaApp.dostepna() ? DT.synchronizacjaApp.czesc() : null,
         h("details",
           h("summary", "Strefa niebezpieczna"),
-          h("p.przypis", "Kasuje postęp, notatki, odhaczenia i historię symulacji tylko w tym projekcie. Karty zostają."),
+          h("p.przypis", "Kasuje postęp, notatki, odhaczenia i historię symulacji tylko w tym projekcie. Karty zostają." +
+            (DT.synchronizacjaApp && DT.synchronizacjaApp.wlaczona() ? " Z synchronizacją z GitHubem postęp tego projektu zniknie też na innych urządzeniach." : "")),
           h("button.przycisk.niebezpieczny", { type: "button", onclick: async () => {
             if (!(await DT.ui.potwierdz("Wyczyścić postęp?", "Projekt „" + projekt.nazwa + "”: postęp, notatki i historia zostaną usunięte. Tego nie da się cofnąć (chyba że masz kopię w pliku).", "Wyczyść postęp", true))) return;
             projekt.postep = {}; projekt.weryfikacja = {}; projekt.sesje = []; projekt.symulacje = [];
             projekt.slowkaPrzerobione = {}; delete projekt.slowkaRunda;
             // czas nauki i trofea tego projektu też od zera (trofea sprawdzą się od nowa po cichu, bez ziarenek)
             delete projekt.czasNauki; delete projekt.trofea;
+            // chwila wyczyszczenia: synchronizacja z GitHubem nie przywróci starszego postępu z innego urządzenia
+            projekt.wyczyszczono = Date.now();
             DT.app.zmieniono(); DT.ui.toast("Postęp projektu wyczyszczony."); DT.uklad.pokaz();
           } }, ikona("kosz"), "Wyczyść postęp projektu"))));
 
@@ -16144,6 +16802,273 @@ var DT = typeof DT !== "undefined" ? DT : {};
   };
 })(DT);
 
+/* ---- 97-synchronizacja.js ---- */
+/* Poliglota: synchronizacja z GitHubem w aplikacji (od 1.8.0): kiedy się uruchamia, kiedy wolno zmienić stan aplikacji
+   postępem z innego urządzenia i zwinięta część „Synchronizacja z GitHubem” w Ustawieniach → „Kopia postępu”.
+   Łączenie i rozmowa z GitHubem: DT.synchronizacja (48-synchronizacja.js). Domyślnie wyłączona: bez repozytorium
+   i tokenu zapisanych na tym urządzeniu nic tutaj nie łączy się z siecią. Paczka dla kolegi nie ma jej wcale
+   (window.DT_BEZ_SYNCHRONIZACJI). */
+(function (DT) {
+  "use strict";
+
+  const { h } = DT.ui;
+  const Y = DT.synchronizacja;
+  const C = {};
+  let trwa = null;          // trwająca synchronizacja (Promise)
+  let jeszcze = false;      // prośba w trakcie synchronizacji: jeszcze raz po niej
+  let licznik = null;       // zaplanowana synchronizacja
+  let czeka = null;         // plik z repozytorium do połączenia w spokojnej chwili (np. po sesji)
+  let nasluch = false;
+  let ostatniaProba = 0;
+  let zapisanoPrzySync = 0; // stan.zapisano przy ostatniej udanej synchronizacji
+  let otwarte = false;      // część w Ustawieniach rozwinięta (zostaje po odświeżeniu ekranu)
+  let statusEl = null;
+  let pamiec = {};          // wersja pliku i chwila zapisu stanu po ostatniej synchronizacji (DT.synchronizacja)
+  const pokazaneBledy = {}; // dymek o błędzie: najwyżej raz na uruchomienie aplikacji
+
+  // Błędy, przy których coś trzeba zrobić (dymek raz na uruchomienie). Brak internetu, limit GitHuba i konflikt mijają same.
+  const DO_ZROBIENIA = {
+    token: "token wygasł albo jest błędny",
+    brakRepo: "nie widzę repozytorium",
+    dostep: "token nie ma dostępu do repozytorium",
+    zapis: "token pozwala tylko czytać",
+    publiczne: "repozytorium jest publiczne, więc niczego w nim nie zapisuję",
+    plik: "plik postępu w repozytorium jest uszkodzony",
+    nowszy: "zaktualizuj aplikację",
+    duzy: "plik postępu jest za duży"
+  };
+
+  C.dostepna = () => !window.DT_BEZ_SYNCHRONIZACJI && typeof window.fetch === "function";
+  C.wlaczona = () => C.dostepna() && Y.wlaczona();
+
+  // ---------- kiedy wolno zmienić stan aplikacji ----------
+  // Nic się nie dzieje: żadnej sesji, testu z wynikiem na ekranie, okna, wpisywania ani grającego filmu.
+  function nicSieNieDzieje() {
+    if (document.querySelector(".okno-tlo, .koniec-kafle")) return false;
+    if (document.body.classList.contains("skupienie")) return false;
+    const tr = DT.trening && DT.trening.aktywny;
+    if (tr && !tr.koniec) return false;
+    const a = document.activeElement;
+    if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT" || a.isContentEditable)) return false;
+    return !Array.prototype.some.call(document.querySelectorAll("video, audio"), (m) => !m.paused);
+  }
+  // Spokojna chwila: do tego ekran, który po połączeniu od razu rysuje się od nowa (bez nauki w toku).
+  const SPOKOJNE = { dzis: true, postepy: true, ustawienia: true };
+  function spokojnie() {
+    return nicSieNieDzieje() && SPOKOJNE[DT.uklad.trasa().ekran] === true;
+  }
+
+  function poZmianie() {
+    DT.app.zapiszTeraz();
+    zapisanoPrzySync = DT.app.stan.zapisano || 0;
+    DT.uklad.odswiezPasek();
+    DT.uklad.pokaz();
+  }
+
+  // Plik pobrany w czasie nauki: łączy się przy przejściu na inny ekran (DT.uklad.pokaz), bez sieci.
+  function zastosujCzekajace() {
+    if (!czeka) return false;
+    const plik = czeka;
+    czeka = null;
+    if (!Y.zastosuj(DT.app.stan, plik)) return false;
+    DT.app.zapiszTeraz();
+    DT.uklad.odswiezPasek();
+    return true;
+  }
+  C.przedEkranem = function () {
+    if (!czeka || !C.wlaczona() || document.body.classList.contains("skupienie")) return;
+    const tr = DT.trening && DT.trening.aktywny;
+    if (tr && !tr.koniec) return;
+    zastosujCzekajace();
+  };
+
+  // ---------- synchronizacja ----------
+  // opcje: {reczna: kliknięcie (błąd wraca do wołającego, bez dymku), wTle: także przy ukrytej aplikacji, cicho: bez dymku,
+  //         repo, token: dane z pola „Połącz” zamiast zapisanych}
+  function uruchom(opcje) {
+    opcje = opcje || {};
+    const repo = opcje.repo || Y.ustawienia().repo, token = opcje.token || Y.token();
+    if (!C.dostepna() || !repo || !token) return Promise.resolve(null);
+    if (trwa) { jeszcze = true; return trwa; }
+    if (!opcje.reczna && !opcje.wTle && document.visibilityState === "hidden") return Promise.resolve(null);
+    clearTimeout(licznik);
+    licznik = null;
+    ostatniaProba = Date.now();
+    DT.app.dokonczZapis();
+    // inne repozytorium (pole „Połącz”) albo token: od nowa, bez pamięci poprzedniej synchronizacji
+    if (opcje.repo) pamiec = {};
+    pokazStatus("Synchronizuję…");
+    const koniec = () => {
+      trwa = null;
+      odswiezStatus();
+      if (jeszcze) { jeszcze = false; zaplanuj(2000); }
+    };
+    trwa = Y.synchronizuj({
+      repo, token, fetch: (adres, init) => window.fetch(adres, init),
+      stan: () => DT.app.stan, wolno: spokojnie, poZmianie, pamiec,
+      urzadzenie: DT.ui.dotyk() ? "telefon" : "komputer"
+    }).then((w) => {
+      czeka = w.czeka || null;
+      zapisanoPrzySync = DT.app.stan.zapisano || 0;
+      if (!opcje.repo) Y.zapiszUstawienia({ ostatnia: Date.now(), blad: null });
+      koniec();
+      return w;
+    }, (e) => {
+      const kod = (e && e.kod) || "inny", opis = (e && e.opis) || Y.BLEDY.inny;
+      if (!opcje.repo) Y.zapiszUstawienia({ blad: { kod, opis, t: Date.now() } });
+      if (!opcje.reczna && !opcje.cicho && DO_ZROBIENIA[kod] && !pokazaneBledy[kod]) {
+        pokazaneBledy[kod] = true;
+        DT.ui.toast("Synchronizacja z GitHubem: " + DO_ZROBIENIA[kod] + ". Szczegóły: Ustawienia → Kopia postępu.", "blad");
+      }
+      koniec();
+      if (opcje.reczna) throw e;
+      return null;
+    });
+    return trwa;
+  }
+
+  function zaplanuj(ms, opcje) {
+    if (!C.wlaczona()) return;
+    clearTimeout(licznik);
+    licznik = setTimeout(() => { licznik = null; uruchom(opcje); }, ms);
+  }
+
+  function sluchaj() {
+    if (nasluch) return;
+    nasluch = true;
+    document.addEventListener("visibilitychange", () => {
+      if (!C.wlaczona()) return;
+      if (document.visibilityState === "visible") {
+        // powrót do aplikacji: postęp z innego urządzenia (najwyżej co pół minuty), a do tego czas na czekający plik
+        if (Date.now() - ostatniaProba > 30 * 1000) zaplanuj(800);
+        else if (czeka && spokojnie() && zastosujCzekajace()) DT.uklad.pokaz();
+      } else if ((DT.app.stan.zapisano || 0) > zapisanoPrzySync) {
+        // aplikacja znika z ekranu z nowym postępem: wysłanie od razu (na komputerze karta zwykle dalej działa)
+        uruchom({ wTle: true, cicho: true });
+      }
+    });
+    window.addEventListener("online", () => { if (C.wlaczona()) zaplanuj(1000); });
+    // powrót do okna, które cały czas było widać (np. po nauce na telefonie): najwyżej co minutę
+    window.addEventListener("focus", () => {
+      if (C.wlaczona() && !trwa && Date.now() - ostatniaProba > DT.u.MIN) zaplanuj(800);
+    });
+  }
+
+  // Start aplikacji: tylko gdy na tym urządzeniu są repozytorium i token.
+  C.start = function () {
+    if (!C.wlaczona()) return;
+    sluchaj();
+    zaplanuj(1500);
+  };
+
+  // Po sesji, teście, grze i filmie (DT.app.poSesji): wysłanie postępu po chwili (kilka rund z rzędu to jedna synchronizacja).
+  C.poSesji = function () { zaplanuj(4000); };
+
+  // ---------- Ustawienia → Kopia postępu → „Synchronizacja z GitHubem” ----------
+  function stanTekstu() {
+    const u = Y.ustawienia();
+    if (trwa) return { tekst: "Synchronizuję…" };
+    if (!(u.repo && Y.token())) return { tekst: "Wyłączona. Bez repozytorium i tokenu Poliglota nie łączy się z internetem." };
+    if (u.blad) {
+      return {
+        tekst: u.blad.opis + (u.ostatnia ? " Ostatnia udana synchronizacja: " + DT.ui.kiedy(u.ostatnia) + "." : ""),
+        blad: !!DO_ZROBIENIA[u.blad.kod]
+      };
+    }
+    return { tekst: "Ostatnia synchronizacja: " + (u.ostatnia ? DT.ui.kiedy(u.ostatnia) : "jeszcze nie było") + "." };
+  }
+  function pokazStatus(tekst, blad) {
+    if (!statusEl) return;
+    statusEl.textContent = tekst;
+    statusEl.classList.toggle("blad", !!blad);
+  }
+  function odswiezStatus() {
+    const s = stanTekstu();
+    pokazStatus(s.tekst, s.blad);
+  }
+
+  C.czesc = function () {
+    const u = Y.ustawienia(), jestToken = !!Y.token(), wl = !!(u.repo && jestToken);
+    statusEl = h("p.sync-status", { role: "status" });
+    odswiezStatus();
+    const poleRepo = h("input.pole", { type: "text", value: u.repo || "", placeholder: "właściciel/nazwa", autocomplete: "off",
+      autocapitalize: "off", autocorrect: "off", spellcheck: "false" });
+    const poleTokenu = h("input.pole", { type: "password", value: "", autocomplete: "off", autocapitalize: "off", autocorrect: "off",
+      spellcheck: "false", placeholder: jestToken ? "zapisany na tym urządzeniu" : "wklej token (github_pat_…)" });
+    const przyciski = [];
+    const zablokuj = (tak) => przyciski.forEach((b) => { b.disabled = tak; });
+
+    async function polacz() {
+      const repo = Y.repo(poleRepo.value);
+      if (!repo) { pokazStatus("Wpisz repozytorium jako właściciel/nazwa, np. jan-kowalski/poliglota-postep.", true); poleRepo.focus(); return; }
+      const token = poleTokenu.value.trim() || Y.token();
+      if (!Y.poprawnyToken(token)) { pokazStatus("Wklej token z GitHuba (zaczyna się od „github_pat_”).", true); poleTokenu.focus(); return; }
+      zablokuj(true);
+      pokazStatus("Łączę z GitHubem…");
+      try {
+        // sprawdzenie dostępu i pierwsza synchronizacja; zapis na tym urządzeniu dopiero wtedy, gdy się udała
+        const w = await uruchom({ reczna: true, repo, token });
+        if (!w) throw Y.blad("inny");
+        Y.zapiszToken(token);
+        Y.zapiszUstawienia({ repo, ostatnia: Date.now(), blad: null });
+        poleTokenu.value = "";
+        sluchaj();
+        DT.ui.toast(w.pobrano ? "Połączono z GitHubem: postęp z innego urządzenia jest już tutaj." : "Połączono z GitHubem: postęp tego urządzenia jest w repozytorium.", "ok");
+        DT.uklad.pokaz();
+      } catch (e) {
+        pokazStatus((e && e.opis) || Y.BLEDY.inny, true);
+      } finally {
+        zablokuj(false);
+      }
+    }
+
+    async function teraz() {
+      zablokuj(true);
+      try {
+        const w = await uruchom({ reczna: true });
+        if (w) DT.ui.toast(w.pobrano ? "Zsynchronizowano: doszedł postęp z innego urządzenia." : "Zsynchronizowano.", "ok");
+      } catch (e) {
+        // opis błędu jest już w statusie
+      } finally {
+        zablokuj(false);
+      }
+    }
+
+    async function odlacz() {
+      if (!(await DT.ui.potwierdz("Odłączyć to urządzenie od GitHuba?",
+        "Token zniknie z tego urządzenia i synchronizacja się zatrzyma. Postęp zostaje tutaj i w repozytorium. Sam token możesz potem usunąć na GitHubie.",
+        "Odłącz"))) return;
+      Y.odlacz();
+      czeka = null;
+      pamiec = {};
+      clearTimeout(licznik);
+      DT.ui.toast("Odłączono to urządzenie od GitHuba.", "ok");
+      DT.uklad.pokaz();
+    }
+
+    // połączone: główny przycisk to „Synchronizuj teraz”, a „Połącz” zostaje do zmiany repozytorium albo tokenu
+    if (wl) przyciski.push(h("button.przycisk.glowny", { type: "button", onclick: teraz }, "Synchronizuj teraz"));
+    przyciski.push(h("button.przycisk" + (wl ? "" : ".glowny"), { type: "button", onclick: polacz }, "Połącz"));
+    if (wl) przyciski.push(h("button.przycisk", { type: "button", onclick: odlacz }, "Odłącz to urządzenie"));
+    return h("details.synchronizacja", { open: otwarte, ontoggle: (e) => { otwarte = e.currentTarget.open; } },
+      h("summary", "Synchronizacja z GitHubem", wl ? h("span.sync-wlaczona", " · włączona") : null),
+      h("p.przypis", "Postęp tego urządzenia łączy się sam z prywatnym repozytorium na Twoim GitHubie, tak jak „Połącz” przy wczytywaniu kopii: " +
+        "przy otwarciu aplikacji, po każdej sesji i po powrocie do aplikacji. W repozytorium jest tylko postęp, bez kart, materiałów i filmów."),
+      statusEl,
+      h("div.siatka-2",
+        h("label.etykieta", "Repozytorium", poleRepo),
+        h("label.etykieta", "Token", poleTokenu)),
+      h("div.przyciski", przyciski),
+      h("ol.sync-kroki",
+        h("li", "Na github.com załóż nowe repozytorium, np. „poliglota-postep”, i zaznacz „Private”."),
+        h("li", "Settings → Developer settings → Personal access tokens → Fine-grained tokens → „Generate new token”: dostęp tylko do tego repozytorium, uprawnienie „Contents: Read and write”, ważność najwyżej rok."),
+        h("li", "Tutaj wpisz repozytorium (właściciel/nazwa), wklej token i „Połącz”. Na drugim urządzeniu zrób to samo.")),
+      h("p.przypis", "Token zostaje tylko na tym urządzeniu: nie trafia do kopii postępu ani do repozytorium."));
+  };
+
+  DT.synchronizacjaApp = C;
+})(DT);
+
 /* ---- 99-start.js ---- */
 /* Deutsch-Trener: start aplikacji, autozapis, kopie postępu w pliku (z kartami), łączenie postępu z dwóch urządzeń
    i wersja na telefon (PWA: service worker, baner instalacji). */
@@ -16184,6 +17109,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
   app.zapiszTeraz = function () {
     clearTimeout(licznikZapisu);
+    licznikZapisu = null;
     // czas nauki dziennie (projekt.czasNauki) z sesji zapisanych od ostatniego zapisu
     DT.postepy.uzupelnijCzasy(app.stan);
     zapisOk = DT.magazyn.zapisz(app.stan);
@@ -16198,6 +17124,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
     clearTimeout(licznikZapisu);
     licznikZapisu = setTimeout(app.zapiszTeraz, 250);
   };
+  // Zapis, który czeka (np. przed synchronizacją z GitHubem); bez zmian nic nie zapisuje.
+  app.dokonczZapis = function () { if (licznikZapisu) app.zapiszTeraz(); };
 
   // Plik kopii: stan i karty projektów wbudowanych (żeby wersja na telefon miała czego uczyć) oraz nagrania do tekstów
   // (prawdziwe nagrania z zajęć: plik kopii jest prywatny, nigdy w internecie).
@@ -16281,6 +17209,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
     app.poZiarenkach();
     app.zmieniono();
     app.aktualizujPlik();
+    // synchronizacja z GitHubem (od 1.8.0, tylko gdy włączona na tym urządzeniu): postęp po chwili do repozytorium
+    if (DT.synchronizacjaApp) DT.synchronizacjaApp.poSesji();
   };
 
   // Trofea (DT.trofea): nowe zdobyte w aktywnym projekcie i wspólne, +100 ziarenek za każde. Ekran końca sesji pokazuje je
@@ -16497,6 +17427,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
       else if (app.ustawMotyw() && DT.uklad.trasa().ekran === "dzis") DT.uklad.pokaz();
     });
     uruchomPWA();
+    // synchronizacja z GitHubem: bez repozytorium i tokenu na tym urządzeniu nic się nie dzieje (żadnego połączenia)
+    if (DT.synchronizacjaApp) DT.synchronizacjaApp.start();
   };
 
   DT.app = app;
