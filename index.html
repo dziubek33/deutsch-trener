@@ -3,7 +3,7 @@
 <html lang="pl" data-motyw="jasny">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RizXao9lWTmoX0wvyWHyx4Ymr3dwqZN/SWV8zdS44HU=' 'sha256-iOnlhh40/y2YpNnK9l6nMLIy659xupwRN6YhjPVt1gg=' 'sha256-svPo6s1og3kfqPrRgYxG+2Ns6wOgoB4Q+uVY21KrazE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RizXao9lWTmoX0wvyWHyx4Ymr3dwqZN/SWV8zdS44HU=' 'sha256-iOnlhh40/y2YpNnK9l6nMLIy659xupwRN6YhjPVt1gg=' 'sha256-Cy8QrdHemY/X3EB477yFlM2sw2ojdTmMIUuirI9RTRc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikona-180.png">
@@ -273,11 +273,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .menu-poz:hover { background: var(--tlo2); }
 .menu-poz.aktywna { background: var(--akcent-tlo); color: var(--akcent-tekst); font-weight: 900; }
 .menu-nazwa { flex: 1; min-width: 0; }
-.menu-kbd {
-  font: 800 11px/18px var(--czcionka); min-width: 20px; text-align: center;
-  border: 1.5px solid var(--linia-kbd); border-radius: 6px; padding: 0 5px; color: var(--tekst3);
-}
-.menu-poz.aktywna .menu-kbd { border-color: currentColor; color: inherit; }
 .znaczek-nowe { font-size: 11px; font-weight: 900; letter-spacing: .3px; color: var(--seria-tekst); background: var(--nowe-tlo); border-radius: 6px; padding: 1px 6px; }
 
 /* ---------- układ: obszar główny ---------- */
@@ -717,7 +712,6 @@ details.do-sprawdzenia li { margin: 8px 0; }
 .dotyk button, .dotyk a, .dotyk label, .dotyk .fiszka, .dotyk .wiersz-karty { touch-action: manipulation; }
 .dotyk .przycisk, .dotyk .ocena, .dotyk .umlaut, .dotyk .znajdz-kafel, .dotyk .boss-opcja, .dotyk .fiszka,
 .dotyk .dolna-zakladka, .dotyk .pasek-akcja, .dotyk .projekt-poz, .dotyk .menu-poz, .dotyk .przelacznik-projektu { -webkit-tap-highlight-color: transparent; }
-.dotyk .menu-kbd { display: none; }
 /* ä ö ü ß tuż nad klawiaturą (pozycję ustawia 50-ui.js według visualViewport) */
 .dotyk #pasek-umlautow.widoczny {
   display: flex; position: fixed; left: 0; right: 0; top: 0; z-index: 45; justify-content: center; gap: 8px;
@@ -911,6 +905,8 @@ details.do-sprawdzenia li { margin: 8px 0; }
 .blok-chip.zrobiony { background: var(--akcent-tlo); color: var(--akcent-tekst); }
 .blok-chip.blok-probne { background: var(--uwaga-tlo); color: var(--uwaga); border-color: transparent; }
 .blok-chip.blok-rano { background: var(--niebieski-tlo); color: var(--hat); border-color: transparent; }
+.blok-chip.blok-film { background: var(--akcent-tlo); color: var(--akcent-tekst); border-color: transparent; }
+.blok-chip.blok-film.zrobiony { background: var(--tlo2); color: var(--tekst2); }
 
 /* ---------- materiały: teksty, gramatyka, wypowiedź ---------- */
 .lista-materialow { list-style: none; padding: 0; margin: 0; }
@@ -1202,6 +1198,22 @@ details.do-sprawdzenia li { margin: 8px 0; }
 .film-cwicz > div { flex: 1 1 320px; }
 .film-cwicz p { margin: 0 0 4px; }
 .film-usun { align-items: center; margin-top: 4px; }
+/* odcinek planu kolokwium (od 1.9.0): „Po odcinku” i odcinek w przygotowaniu */
+.film-po { margin-top: 14px; }
+.film-po h3 { margin: 0 0 4px; }
+.film-po p { margin: 0 0 10px; }
+.film-po.wyroznij { border-color: var(--akcent); box-shadow: 0 3px 0 var(--akcent); background: var(--akcent-tlo); }
+.film-po-obejrzany { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--akcent-tekst); }
+.film-po-obejrzany .ikona { width: 16px; height: 16px; }
+.film-brak { display: flex; gap: 16px 22px; align-items: center; flex-wrap: wrap; }
+.film-brak > div:last-child { flex: 1 1 300px; }
+.film-brak h3 { margin: 0 0 6px; }
+.film-brak p { margin: 0 0 8px; }
+.film-brak-obraz { width: 120px; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--tlo2); display: grid; place-items: center; color: var(--tekst2); flex: none; }
+.film-brak-obraz .ikona { width: 36px; height: 36px; }
+/* wyjaśnienie zadania (od 1.9.0) */
+.zadanie-wyjasnienie { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--niebieski-tlo); color: var(--tekst); font-size: 15px; line-height: 1.45; text-align: left; }
+.zadanie-wyjasnienie-etyk { display: block; font-size: 13px; font-weight: 900; color: var(--hat); margin-bottom: 2px; }
 /* pełny ekran (komputer, iPad): film na cały ekran, pytanie i przyciski dalej pod obrazem */
 .film-odtwarzacz:fullscreen { max-width: none; width: 100%; height: 100%; border: 0; border-radius: 0; display: flex; flex-direction: column; }
 .film-odtwarzacz:fullscreen .film-obraz { flex: 1; min-height: 0; }
@@ -1386,6 +1398,7 @@ button.przystanek:hover { border-color: var(--linia-kbd); }
 button.przystanek:active { transform: translateY(3px); box-shadow: 0 0 0 var(--linia); }
 .przystanek.zrobiony { border-color: color-mix(in srgb, var(--akcent) 28%, var(--linia)); box-shadow: 0 3px 0 color-mix(in srgb, var(--akcent) 28%, var(--linia)); }
 .przystanek.teraz { background: var(--akcent-tlo); border-color: var(--akcent); box-shadow: 0 3px 0 var(--akcent); }
+.przystanek.czeka { border-style: dashed; box-shadow: none; }
 button.przystanek.teraz:hover { border-color: var(--akcent-cien); }
 .przystanek-gora { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .przystanek-znak { width: 30px; height: 30px; border-radius: 50%; background: var(--tlo2); color: var(--tekst2); display: grid; place-items: center; font-weight: 900; font-size: 15px; flex: none; }
@@ -1708,6 +1721,10 @@ span.koniec-ikona { width: 34px; color: var(--tekst2); }
 .wybor-sekcja-nag { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .wybor-sekcja-nag h3 { margin: 0; font-size: 17px; font-weight: 900; }
 .wybor-przypis { margin: 10px 0 0; font-size: 14px; font-weight: 700; color: var(--tekst2); }
+/* „Więcej zadań” przy tematach gramatyki w Ćwiczeniach (od 1.9.0): dodatek bez terminu */
+.przyciski.wiecej-zadan { margin-top: 0; }
+.wiecej-zadan .przycisk { gap: 8px; }
+.wiecej-liczba { min-width: 26px; padding: 1px 8px; border-radius: 999px; background: var(--tlo2, rgba(0,0,0,.06)); font-weight: 900; font-size: 13px; color: var(--tekst2); }
 .wybor-wszystkie { background: none; border: 0; padding: 2px 0; font: inherit; font-size: 14px; font-weight: 800; color: var(--akcent-tekst); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .wybor-rzad { display: flex; flex-wrap: wrap; gap: 24px 36px; margin-bottom: 24px; }
 .wybor-rzad:last-child { margin-bottom: 0; }
@@ -2011,7 +2028,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
 (function (DT) {
   "use strict";
 
-  DT.wersja = "1.8.0";
+  DT.wersja = "1.9.0";
 
   var MIN = 60 * 1000;
   var GODZ = 60 * MIN;
@@ -2880,8 +2897,20 @@ var DT = typeof DT !== "undefined" ? DT : {};
   S.dniPrzedOknem = function (s) {
     return s >= 24 ? 4 : s >= 18 ? 3 : s >= 12 ? 2 : s >= 5 ? 1 : 0;
   };
+  // Stały rozrzut 0…m−1 karty (klucz: chwila pierwszej nauki, n: numer powtórki), do równych dni.
+  S.rozrzut = function (klucz, n, m) {
+    return m > 1 && klucz ? (Math.imul(((Math.floor(klucz / 1000) | 0) + (n | 0)) | 0, 0x9E3779B1) >>> 0) % m : 0;
+  };
+  // Ile dni przed dniem przed kartkówką wraca karta w oknie końcowym (rozl = oknoDni). Równe dni (srs.rowneDni,
+  // od 1.9.0): mocne karty (2 i więcej dni) nie wszystkie w pierwszym dniu okna, tylko po równo w dniach od swojego
+  // najwcześniejszego do 2 dni przed; słabsze jak zwykle tuż przed.
+  S.dniWczesniej = function (s, rozl, rowno, klucz) {
+    var w = rozl > 1 && s ? Math.min(rozl - 1, S.dniPrzedOknem(s)) : 0;
+    if (rowno && w >= 2 && klucz) w = 2 + S.rozrzut(klucz, 0, w - 1);
+    return w;
+  };
 
-  function terminZaDni(t, dni, u, s) {
+  function terminZaDni(t, dni, u, s, klucz, n) {
     var termin;
     if (dni >= 1) {
       // karta wraca rano (4:00) w wyznaczonym dniu, żeby była w kolejce tego dnia
@@ -2897,8 +2926,10 @@ var DT = typeof DT !== "undefined" ? DT : {};
       // przed kartkówką każda karta wraca co najmniej dwa razy: odstęp najwyżej połowa czasu do okna końcowego
       // (przy oknie na kilka dni tylko z dala od okna, żeby nie powtarzać wszystkiego codziennie tuż przed kolokwium)
       if (dni >= 1 && dniDoOkna >= (rozl > 1 ? 2 + rozl : 2) && dni > dniDoOkna / 2) {
-        var d2 = new Date(t);
-        termin = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate() + Math.max(1, Math.floor(dniDoOkna / 2)), 4, 0, 0, 0).getTime();
+        var d2 = new Date(t), pol = Math.max(1, Math.floor(dniDoOkna / 2));
+        // równe dni: połowa albo dzień wcześniej (stały rozrzut), żeby powtórki z kolejnych dni nie spiętrzały się w jednym
+        if (u.rowneDni && pol >= 3) pol -= S.rozrzut(klucz, n, 2);
+        termin = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate() + pol, 4, 0, 0, 0).getTime();
       }
       if (t < okno && termin > okno) {
         // okno końcowe na kilka dni (u.oknoDni): karty o większej stabilności wracają wcześniej, najsłabsze w dniu przed;
@@ -2907,7 +2938,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
         if (rozl > 1 && t >= startOkna - 20 * U.GODZ) {
           if (!s || s < 5) termin = okno;
         } else {
-          var wczesniej = rozl > 1 && s ? Math.min(rozl - 1, S.dniPrzedOknem(s)) : 0;
+          var wczesniej = S.dniWczesniej(s, rozl, u.rowneDni, klucz);
           var cel = okno - wczesniej * U.DZIEN;
           termin = cel > t + 12 * U.GODZ ? cel : okno;
         }
@@ -2931,7 +2962,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
       st.d = trudnoscPoczatkowa(g);
       if (g === 4) {
         st.stan = "powtorka";
-        st.termin = terminZaDni(t, S.interwal(st.s, r), u, st.s);
+        st.termin = terminZaDni(t, S.interwal(st.s, r), u, st.s, st.pierwszaNauka, st.powtorzenia);
       } else {
         st.stan = "nauka";
         st.termin = t + S.KROKI_MIN[g] * U.MIN;
@@ -2943,7 +2974,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
         st.stan = "powtorka";
         var dni = S.interwal(st.s, r);
         if (g === 4) dni = Math.max(dni, 2);
-        st.termin = terminZaDni(t, dni, u, st.s);
+        st.termin = terminZaDni(t, dni, u, st.s, st.pierwszaNauka, st.powtorzenia);
       } else {
         st.termin = t + S.KROKI_MIN[g] * U.MIN;
       }
@@ -2961,7 +2992,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
       } else {
         st.s = uplynelo < 1 ? Math.max(st.s, stabilnoscKrotkoterminowa(st.s, g)) : stabilnoscPoPrzypomnieniu(d, st.s, pam, g);
         st.stan = "powtorka";
-        st.termin = terminZaDni(t, S.interwal(st.s, r), u, st.s);
+        st.termin = terminZaDni(t, S.interwal(st.s, r), u, st.s, st.pierwszaNauka, st.powtorzenia);
       }
     }
     st.ostatnio = t;
@@ -3653,7 +3684,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
     var s = projekt.ustawienia.srs || {};
     // kolokwium (setki słówek i zadań): końcowe powtórki rozłożone na 3 ostatnie dni, a nie wszystkie w dniu przed
     var okno = s.oknoDni != null ? s.oknoDni : (D.czyKolokwium(projekt) ? 3 : 1);
-    return { retencja: s.retencja, retencjaKartkowka: s.retencjaKartkowka, trybKartkowki: s.trybKartkowki !== false, kartkowka: D.kartkowka(projekt), oknoDni: okno };
+    return { retencja: s.retencja, retencjaKartkowka: s.retencjaKartkowka, trybKartkowki: s.trybKartkowki !== false, kartkowka: D.kartkowka(projekt), oknoDni: okno,
+      rowneDni: s.rowneDni === true };
   };
 
   // Talia „Zwroty z filmu” (DT.filmy.projektZwrotow): karta wzięta z projektu zapisuje odpowiedź w swoim projekcie
@@ -3734,10 +3766,15 @@ var DT = typeof DT !== "undefined" ? DT : {};
   // Ustawienia startowe (projekt wbudowany albo plik projektu wczytany przez „Nowy projekt”): szablon kartkówki
   // (nazwa, data, pytanie, pola, limit) i ustawienia oceny, powtórek, planu i sesji. Z pliku tylko proste wartości
   // (tekst, liczba, tak/nie albo lista takich), bez obiektów.
+  // jedyne obiekty w ustawieniach planu (od 1.9.0): minuty na dni, stałe dni, najmniej powtórek do dnia, ćwiczeń na temat
+  var PLAN_OBIEKTY = { minutWgDni: true, harmonogram: true, powtorkiMin: true, gramZadanTematu: true };
   D.zastosujUstawieniaStartowe = function (p, st) {
     if (!st || typeof st !== "object") return;
     var prosta = function (v) { return v === null || ["string", "number", "boolean"].indexOf(typeof v) >= 0; };
     var dobra = function (v) { return prosta(v) || (Array.isArray(v) && v.every(prosta)); };
+    // plan.minutWgDni ({dzień: minuty}), plan.harmonogram ({dzień: [wpisy]}), plan.powtorkiMin ({grupy, od, do, ile})
+    // i plan.gramZadanTematu ({temat: liczba}): obiekt z prostymi wartościami albo listami
+    var obiektProsty = function (v) { return !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).every(function (k) { return dobra(v[k]); }); };
     var sz = st.szablon || {};
     ["nazwa", "data", "pytanie", "pola", "ukrytePola", "limitMin", "podgrupy"].forEach(function (k) {
       if (sz[k] !== undefined && dobra(sz[k])) p.szablon[k] = U.klon(sz[k]);
@@ -3751,7 +3788,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
       var g = st[grupa];
       if (!g || typeof g !== "object") return;
       p.ustawienia[grupa] = p.ustawienia[grupa] || {};
-      for (var j in g) if (dobra(g[j])) p.ustawienia[grupa][j] = U.klon(g[j]);
+      for (var j in g) if (dobra(g[j]) || (grupa === "plan" && PLAN_OBIEKTY[j] && obiektProsty(g[j]))) p.ustawienia[grupa][j] = U.klon(g[j]);
     });
   };
 
@@ -4206,15 +4243,25 @@ var DT = typeof DT !== "undefined" ? DT : {};
     var zakres = (projekt.szablon || {}).podgrupy || [];
     return DT.dane.czyKolokwium(projekt) ? DT.kolokwium.elementyNauki(projekt, zakres) : DT.dane.kartyWZakresie(projekt, zakres);
   };
+  // Kolokwium ze stałymi dniami (plan.harmonogram): nowe pozycje wchodzą w swoim dniu, poznane mają wtedy powtórkę odświeżającą.
+  // Do tego brakujące powtórki do plan.powtorkiMin (dziś jak stały dzień) i codziennie choć jedno układanie zdań (plan.zdanDziennie).
+  // Dni, które minęły, są rozłożone na kolejne (K.rozklad); nowe pozycje odłożone do „Więcej zadań” nie wchodzą do kolejki
+  // (układanie zdań dnia może wziąć i takie).
   P.kolejkaDnia = function (projekt, teraz) {
-    return DT.plan.kolejkaDnia(P.elementyDnia(projekt), projekt.postep, teraz, projekt.ustawienia.plan, DT.dane.ustawieniaSrs(projekt));
+    var el = P.elementyDnia(projekt), K = DT.kolokwium;
+    if (!DT.dane.czyKolokwium(projekt)) return DT.plan.kolejkaDnia(el, projekt.postep, teraz, projekt.ustawienia.plan, DT.dane.ustawieniaSrs(projekt), null);
+    var rz = K.rozklad(projekt, teraz), harm = rz.elementy, odl = rz.odlozone;
+    var elPlanu = el.filter(function (e) { var st = projekt.postep[e.id] && projekt.postep[e.id].srs; return !(odl[e.id] && (!st || st.stan === "nowa")); });
+    var stale = Object.assign({}, harm, K.powtorkiMinDzis(projekt, elPlanu, teraz, harm));
+    var q = DT.plan.kolejkaDnia(elPlanu, projekt.postep, teraz, projekt.ustawienia.plan, DT.dane.ustawieniaSrs(projekt), stale);
+    return K.zdaniaDnia(projekt, el, q, teraz, stale);
   };
 
-  var NAZWY_BLOKOW = { nauka: "Słówka i zadania", rano: "Rozgrzewka", gram: "Gramatyka", wyp: "Wypowiedź", probne: "Próbne kolokwium" };
+  var NAZWY_BLOKOW = { nauka: "Słówka i zadania", rano: "Rozgrzewka", gram: "Gramatyka", wyp: "Wypowiedź", probne: "Próbne kolokwium", film: "Obejrzyj odcinek" };
   // w zdaniu na banerze: małą literą, a gdy rodzaj powtarza się, w liczbie mnogiej
   var W_ZDANIU = { "Słówka i zadania": ["słówka i zadania"], "Rozgrzewka": ["rozgrzewka"], "Gramatyka": ["gramatyka"], "Tekst": ["tekst", "teksty"],
     "Słuchanie": ["słuchanie"], "Wypowiedź": ["wypowiedź", "wypowiedzi"], "Próbne kolokwium": ["próbne kolokwium"], "Sesja dnia": ["sesja dnia"],
-    "Próbna kartkówka": ["próbna kartkówka"] };
+    "Próbna kartkówka": ["próbna kartkówka"], "Obejrzyj odcinek": ["odcinek", "odcinki"] };
 
   function przystanekBloku(projekt, b, q, min) {
     var nazwa = b.typ === "tekst" ? (b.etap === "hoeren" ? "Słuchanie" : "Tekst") : (NAZWY_BLOKOW[b.typ] || "Nauka");
@@ -4226,9 +4273,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
     }
     var trasa = b.typ === "gram" ? ["materialy", "gram:" + b.id]
       : b.typ === "tekst" ? ["materialy", (b.etap === "hoeren" ? "sluchanie:" : "tekst:") + b.tekst]
-        : b.typ === "wyp" ? ["materialy", "wyp:" + b.id] : ["symulator"];
+        : b.typ === "wyp" ? ["materialy", "wyp:" + b.id] : b.typ === "film" ? ["filmy", b.id] : ["symulator"];
+    // odcinek, którego jeszcze nie ma na urządzeniu: „w przygotowaniu”, nie blokuje kolejnych kroków
+    var czeka = b.typ === "film" && !b.zrobione && DT.kolokwium.filmDostepny(b.id) === false;
     return { id: b.typ + ":" + (b.id || b.tekst || ""), rodzaj: b.typ, nazwa: nazwa, opis: b.typ === "probne" ? "wszystkie części, na czas" : (b.tytul || ""),
-      min: b.min || 0, zrobiony: !!b.zrobione, trasa: trasa };
+      min: b.min || 0, zrobiony: !!b.zrobione, trasa: trasa, czeka: czeka || undefined };
   }
 
   // Ścieżka na dziś: przystanki planu dnia po kolei. Kolokwium: bloki planu do kolokwium (słówka i zadania, gramatyka,
@@ -4257,7 +4306,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     }
     var zrobione = lista.filter(function (p) { return p.zrobiony; }).length;
     var nr = -1;
-    for (var i = 0; i < lista.length; i++) if (!lista[i].zrobiony) { nr = i; break; }
+    for (var i = 0; i < lista.length; i++) if (!lista[i].zrobiony && !lista[i].czeka) { nr = i; break; }
     return {
       przystanki: lista, zrobione: zrobione, teraz: nr, q: q, min: min, plan: plan,
       minuty: lista.reduce(function (a, p) { return a + (p.min || 0); }, 0),
@@ -5114,7 +5163,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return "Oba kierunki: najpierw na polski, potem na " + j;
   };
 
-  // Część nazwy grupy przed dwukropkiem (poza nawiasami), np. „Czasowniki: Duales Studium” → „Czasowniki”.
+  // Część nazwy grupy przed dwukropkiem (poza nawiasami), np. „Czasowniki: Tekst 2” → „Czasowniki”.
   function przedDwukropkiem(n) {
     var gl = 0;
     for (var i = 0; i < n.length; i++) {
@@ -5176,7 +5225,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return h.length > 0 && h[h.length - 1].ok === false;
   }
 
-  // Krótki opis wyboru, np. „wszystkie słówka”, „Czasowniki, Tabela”, „Czasowniki: Duales Studium”.
+  // Krótki opis wyboru, np. „wszystkie słówka”, „Czasowniki, Tabela”, „Czasowniki: Tekst 2”.
   T.opisWyboru = function (projekt, w) {
     if (!w || !w.grupy) return "wszystkie słówka";
     var sel = {};
@@ -5544,7 +5593,10 @@ var DT = typeof DT !== "undefined" ? DT : {};
   };
 
   // Kolejka na dziś: najpierw zaległe powtórki od najsłabszych, przeplecione nowymi kartami.
-  P.kolejkaDnia = function (karty, postep, teraz, u, srsU) {
+  // stale (od 1.9.0, plan.harmonogram kolokwium): {id: "RRRR-MM-DD"}: nowa pozycja wchodzi w swoim dniu (zaległa: dziś),
+  // poza limitem nowych i nie wcześniej; poznana ma powtórkę w tym dniu, nie wcześniej (także odświeżającą, jeśli od tego
+  // dnia jej nie było).
+  P.kolejkaDnia = function (karty, postep, teraz, u, srsU, stale) {
     u = ust(u);
     var kartkowka = srsU && srsU.kartkowka;
     if (P.porankiemKartkowki(teraz, kartkowka)) {
@@ -5554,16 +5606,22 @@ var DT = typeof DT !== "undefined" ? DT : {};
       var ids = wgPamieci.slice(0, u.kartRano).map(function (k) { return k.id; });
       return { tryb: "poranek", ids: ids, powtorki: ids.length, nowe: 0 };
     }
+    stale = stale || {};
+    var dzis = U.kluczDnia(teraz);
     var powt = karty.filter(function (k) {
-      return DT.srs.doPowtorki(stanKarty(postep, k.id), teraz, u.wyprzedzenieMin);
+      var d = stale[k.id], st = stanKarty(postep, k.id);
+      if (d && d > dzis) return false;
+      return DT.srs.doPowtorki(st, teraz, u.wyprzedzenieMin) || (!!d && !!st && st.stan !== "nowa" && (st.ostatnio || 0) < U.zLokalnej(d));
     }).sort(function (a, b) {
       return DT.srs.R(stanKarty(postep, a.id), teraz) - DT.srs.R(stanKarty(postep, b.id), teraz);
     }).map(function (k) { return k.id; });
     // okres lekki: najwyżej powtorekMaxDziennie powtórek (najsłabsze najpierw), reszta czeka do kolejnych dni
     var lekko = U.zLokalnej(u.lekkoDo);
     if (!isNaN(lekko) && u.powtorekMaxDziennie != null && U.roznicaDni(teraz, lekko) >= 0) powt = powt.slice(0, u.powtorekMaxDziennie);
-    var limit = P.limitNowych(karty, postep, teraz, u);
-    var nowe = karty.filter(function (k) { return nowa(postep, k.id); }).slice(0, limit).map(function (k) { return k.id; });
+    var wolne = karty.filter(function (k) { return !stale[k.id]; });
+    var limit = P.limitNowych(wolne, postep, teraz, u);
+    var noweStale = karty.filter(function (k) { return stale[k.id] && stale[k.id] <= dzis && nowa(postep, k.id); }).map(function (k) { return k.id; });
+    var nowe = noweStale.concat(wolne.filter(function (k) { return nowa(postep, k.id); }).slice(0, limit).map(function (k) { return k.id; }));
     var wynik = [];
     var i = 0, j = 0;
     while (i < powt.length || j < nowe.length) {
@@ -6057,7 +6115,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
   var RODZAJE_ZADAN = { luka: true, tlumaczenie: true, zdanie: true, pisz: true, przeksztalc: true };
   M.poprawneZadanie = function (z) {
     if (!obiekt(z) || !napis(z.id) || RODZAJE_ZADAN[z.rodzaj] !== true || typeof z.grupa !== "string") return false;
-    var teksty = ["polecenie", "tekst", "pl", "temat", "zrodlo"].every(function (k) { return z[k] == null || typeof z[k] === "string"; });
+    var teksty = ["polecenie", "tekst", "pl", "temat", "zrodlo", "wyjasnienie"].every(function (k) { return z[k] == null || typeof z[k] === "string"; });
     if (!teksty || !napisy(z.wzory) || !napisy(z.kluczowe) || !napisy(z.elementy)) return false;
     if (z.rodzaj === "luka") {
       return typeof z.tekst === "string" && Array.isArray(z.luki) && z.luki.length > 0 &&
@@ -6083,7 +6141,15 @@ var DT = typeof DT !== "undefined" ? DT : {};
         listaObiektow(t.pytania, function (q) { return typeof q.p === "string" && typeof q.o === "string"; }) &&
         listaObiektow(t.prawdafalsz, function (q) { return typeof q.z === "string" && typeof q.r === "boolean"; });
     }) && listaObiektow(m.grupyZadan, function (g) { return napis(g.id) && typeof g.nazwa === "string"; }) &&
-      listaObiektow(m.gramatyka, function (g) { return napis(g.id) && typeof g.tytul === "string" && Array.isArray(g.teoria) && napisy(g.teoria); }) &&
+      listaObiektow(m.gramatyka, function (g) {
+        return napis(g.id) && typeof g.tytul === "string" && Array.isArray(g.teoria) && napisy(g.teoria) && (g.film == null || typeof g.film === "string");
+      }) &&
+      // odcinki z Panem Poliglotą (od 1.9.0): id jak w pliku filmu, dzień w planie, temat gramatyki albo grupy słówek
+      listaObiektow(m.filmy, function (f) {
+        return /^[a-z0-9][a-z0-9-]{0,79}$/.test(String(f.id)) && typeof f.tytul === "string" &&
+          (f.dzien == null || /^\d{4}-\d{2}-\d{2}$/.test(String(f.dzien))) && (f.temat == null || typeof f.temat === "string") &&
+          (f.slowka == null || (Array.isArray(f.slowka) && napisy(f.slowka))) && (f.min == null || (typeof f.min === "number" && f.min > 0 && f.min <= 360));
+      }) &&
       listaObiektow(m.wypowiedzi, function (w) {
         return napis(w.id) && typeof w.tytul === "string" && typeof w.polecenie === "string" && napisy(w.punkty) && Array.isArray(w.wzor) && napisy(w.wzor) &&
           (w.rodzaj == null || w.rodzaj === "wykres" || w.rodzaj === "email") &&
@@ -7624,6 +7690,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
    - ocena odpowiedzi (luki ściśle; zdania: zgodność z jednym ze wzorów, a przy innej wersji Twoja samoocena),
    - kolejka nauki dziennej (słówka i zadania tematami), plan dni do kolokwium z blokami i minutami,
    - układ próbnego kolokwium (słuchanie, luki, zdania, tłumaczenia, wypowiedź pisemna).
+   Od 1.9.0: odcinki z Panem Poliglotą jako kroki planu (material.filmy), stałe dni planu (plan.harmonogram),
+   minuty planu na dni (plan.minutWgDni) i ćwiczenia z gramatyki w powtórkach (plan.gramPowtorki).
    Postęp materiałów: projekt.kolokwium = {gram: {id: czas}, etapy: {"tekst|etap": czas}, wyp: {id: {tekst, t, gotowe}}}. */
 (function (DT) {
   "use strict";
@@ -7788,11 +7856,13 @@ var DT = typeof DT !== "undefined" ? DT : {};
       });
     });
     karty.forEach(dodaj);
+    var gramPowt = K.gramPowtorki(projekt);
     zad.forEach(function (z) {
       if (uzyte[z.id]) return;
       var gz = grupy.filter(function (x) { return x.id === z.grupa; })[0];
-      // ćwiczenia z gramatyki wracają w powtórkach, gdy był w nich błąd (dobrze zrobione zostają w Materiałach i Ćwiczeniach)
-      if (z.temat) { if (zaczete(projekt, z.id) && zBledem(projekt, z.id)) dodaj(z); return; }
+      // ćwiczenia z gramatyki wracają w powtórkach, gdy był w nich błąd (dobrze zrobione zostają w Materiałach i Ćwiczeniach);
+      // z plan.gramPowtorki (kolokwium z samej gramatyki i słówek) wraca każde zaczęte ćwiczenie, w odstępach jak karty
+      if (z.temat) { if (zaczete(projekt, z.id) && (gramPowt || zBledem(projekt, z.id))) dodaj(z); return; }
       if (gz && gz.temat) { if (zaczete(projekt, z.id)) dodaj(z); return; }
       dodaj(z);
     });
@@ -7811,12 +7881,505 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return Array.isArray(pl.rodzajePoza) ? pl.rodzajePoza : [];
   };
 
+  // plan.gramPowtorki: zaczęte ćwiczenia z gramatyki wracają w powtórkach (nie tylko te z błędem).
+  K.gramPowtorki = function (projekt) {
+    var pl = (projekt && projekt.ustawienia && projekt.ustawienia.plan) || {};
+    return pl.gramPowtorki === true;
+  };
+
+  // ---------- odcinki z Panem Poliglotą i stałe dni planu (od 1.9.0) ----------
+
+  // Postęp oglądania ({id: {poz, t, koniec}}) jest w stanie aplikacji: ekran filmów podłącza tu funkcję,
+  // która go zwraca (logika nie sięga do DT.app). Bez niej żaden odcinek nie jest obejrzany.
+  K.postepFilmow = function () { return {}; };
+  K.MIN_FILMU = 10; // minut na odcinek w planie, gdy dane nie podają (oglądanie z pauzami na pytaniach)
+  // Czy odcinek jest na tym urządzeniu (wbudowany albo wgrany): ekran filmów podłącza tu funkcję. Odcinka, którego nie ma,
+  // krok w Dziś nie blokuje („w przygotowaniu”).
+  K.filmDostepny = function () { return true; };
+
+  // Odcinki projektu z danych (material.filmy): [{id, tytul, dzien, temat | slowka: [grupy], min}].
+  K.filmy = function (projekt) {
+    var m = DT.dane.material(projekt) || {};
+    return (Array.isArray(m.filmy) ? m.filmy : []).filter(function (f) { return f && typeof f.id === "string" && f.id; });
+  };
+  K.film = function (projekt, id) {
+    return K.filmy(projekt).filter(function (f) { return f.id === id; })[0] || null;
+  };
+  K.minutFilmu = function (f) { return f && f.min > 0 ? Math.round(f.min) : K.MIN_FILMU; };
+  // Chwila obejrzenia odcinka do końca (albo przycisku „Obejrzane”) albo null.
+  K.obejrzany = function (id) {
+    var p = K.postepFilmow() || {};
+    var r = p[id];
+    return (r && r.koniec) || null;
+  };
+  // Odcinek tematu gramatyki: pole film tematu albo odcinek z tym tematem.
+  K.filmTematu = function (projekt, temat) {
+    var m = DT.dane.material(projekt) || {};
+    var g = (m.gramatyka || []).filter(function (x) { return x.id === temat; })[0];
+    return (g && g.film && K.film(projekt, g.film)) || K.filmy(projekt).filter(function (f) { return f.temat === temat; })[0] || null;
+  };
+  // Odcinek grupy słówek: pole film grupy albo odcinek z tą grupą w „slowka”.
+  K.filmGrupy = function (projekt, grupa) {
+    var g = ((DT.dane.definicja(projekt) || {}).podgrupy || []).filter(function (x) { return x.id === grupa; })[0];
+    return (g && g.film && K.film(projekt, g.film)) ||
+      K.filmy(projekt).filter(function (f) { return Array.isArray(f.slowka) && f.slowka.indexOf(grupa) >= 0; })[0] || null;
+  };
+  // Co ćwiczyć po odcinku („Ćwicz teraz”): temat gramatyki albo grupy słówek; null, gdy projekt nie zna odcinka.
+  K.poOdcinku = function (projekt, id) {
+    var f = K.film(projekt, id);
+    var m = DT.dane.material(projekt) || {};
+    var temat = (m.gramatyka || []).filter(function (g) { return g.film === id || (f && f.temat === g.id); })[0] || null;
+    var grupy = ((DT.dane.definicja(projekt) || {}).podgrupy || []).filter(function (g) {
+      return g.film === id || (f && Array.isArray(f.slowka) && f.slowka.indexOf(g.id) >= 0);
+    }).map(function (g) { return g.id; });
+    if (!f && !temat && !grupy.length) return null;
+    return { film: f, temat: temat, grupy: grupy };
+  };
+
+  var DZIEN_RE = /^\d{4}-\d{2}-\d{2}$/;
+  // Stałe dni planu (plan.harmonogram: {"RRRR-MM-DD": [wpisy]}):
+  //   „film:ID”: odcinek w tym dniu (bez wpisu: pole dzien odcinka), „gram:ID”, „tekst:ID|etap”, „wyp:ID”: materiał w tym dniu
+  //   (zaległe przechodzą na dziś, reszta materiału rozkłada się jak dotąd);
+  //   „slowka:GRUPA”, „slowka:GRUPA:1-10” (kolejne karty grupy), „zadania:GRUPA”, „zadania:GRUPA:1-3” (numery zadań
+  //   w grupie): nowe pozycje wchodzą w tym dniu
+  //   (nie wcześniej), a już poznane mają powtórkę w tym dniu (nie wcześniej), także odświeżającą, jeśli od tego dnia
+  //   ich nie było.
+  // Zaległości sprzed pierwszego dnia planu (np. słówka i zadania przejęte z poprzedniego kolokwium, których termin
+  // powtórki minął przed startem planu, a ostatnia nauka była ponad 3 dni przed nim) bez stałego dnia: rozłożone równo na plan.zalegleDni pierwszych dni (domyślnie 6),
+  // każda pozycja w swoim dniu, żeby pierwszy dzień nie był powtórką wszystkiego naraz. Po powtórce pozycja wraca do
+  // zwykłych terminów.
+  // Wynik: {filmy: {id: dzień}, material: {"gram:ID": dzień}, elementy: {id karty albo zadania: dzień}, zalegle: {id: dzień}}.
+  K.ZALEGLE_DNI = 6;
+  K.harmonogram = function (projekt) {
+    var pl = (projekt && projekt.ustawienia && projekt.ustawienia.plan) || {};
+    var hm = pl.harmonogram;
+    var w = { filmy: {}, material: {}, elementy: {}, zalegle: {} };
+    K.filmy(projekt).forEach(function (f) { if (DZIEN_RE.test(f.dzien || "")) w.filmy[f.id] = f.dzien; });
+    if (!hm || typeof hm !== "object" || Array.isArray(hm)) return w;
+    var karty = null, zad = null, filmyH = {};
+    var najwczesniej = function (mapa, id, d) { if (!mapa[id] || d < mapa[id]) mapa[id] = d; };
+    Object.keys(hm).sort().forEach(function (d) {
+      if (!DZIEN_RE.test(d) || !Array.isArray(hm[d])) return;
+      hm[d].forEach(function (wpis) {
+        if (typeof wpis !== "string") return;
+        var i = wpis.indexOf(":");
+        if (i < 1) return;
+        var rodzaj = wpis.slice(0, i), reszta = wpis.slice(i + 1).trim();
+        if (!reszta) return;
+        if (rodzaj === "film") najwczesniej(filmyH, reszta, d);
+        else if (rodzaj === "gram" || rodzaj === "tekst" || rodzaj === "wyp") najwczesniej(w.material, rodzaj + ":" + reszta, d);
+        else if (rodzaj === "slowka") {
+          var ms = /^(.+?)(?::(\d+)-(\d+))?$/.exec(reszta), nrK = 0;
+          karty = karty || DT.dane.karty(projekt);
+          karty.forEach(function (k) {
+            if ((k.podgrupy || []).indexOf(ms[1]) < 0) return;
+            nrK++;
+            if (ms[2] && (nrK < +ms[2] || nrK > +ms[3])) return;
+            najwczesniej(w.elementy, k.id, d);
+          });
+        } else if (rodzaj === "zadania") {
+          var m = /^(.+?)(?::(\d+)-(\d+))?$/.exec(reszta);
+          var grupa = m[1], od = m[2] ? +m[2] : null, doN = m[3] ? +m[3] : null, nr = 0;
+          zad = zad || DT.dane.zadania(projekt);
+          zad.forEach(function (z) {
+            if (z.grupa !== grupa) return;
+            nr++;
+            var n = /:(\d+)$/.exec(z.id);
+            n = n ? +n[1] : nr;
+            if (od != null && (n < od || n > doN)) return;
+            najwczesniej(w.elementy, z.id, d);
+          });
+        }
+      });
+    });
+    Object.keys(filmyH).forEach(function (id) { w.filmy[id] = filmyH[id]; });
+    // zaległości sprzed startu planu: dzień według miejsca na liście słówek i zadań (stały, póki pozycja czeka)
+    var dni = [];
+    [w.filmy, w.material, w.elementy].forEach(function (m) { for (var k in m) dni.push(m[k]); });
+    if (dni.length) {
+      var start = dni.sort()[0], tStart = U.zLokalnej(start);
+      var ile = pl.zalegleDni > 0 ? Math.round(pl.zalegleDni) : K.ZALEGLE_DNI;
+      K.elementyNauki(projekt, projekt.szablon && projekt.szablon.podgrupy).filter(function (e) { return !e.temat; }).forEach(function (e, i) {
+        if (w.elementy[e.id]) return;
+        var st = projekt.postep[e.id] && projekt.postep[e.id].srs;
+        // zaległa: termin przed startem i bez nauki w ostatnich 3 dniach przed startem
+        if (!st || st.stan === "nowa" || !(st.termin < tStart) || (st.ostatnio || 0) >= tStart - 3 * U.DZIEN) return;
+        var d = new Date(tStart); d.setDate(d.getDate() + (i % ile));
+        w.elementy[e.id] = w.zalegle[e.id] = U.kluczDnia(d.getTime());
+      });
+    }
+    return w;
+  };
+
+  // Dni, które minęły (od 1.9.0): gdy zaczynasz później albo opuścisz dzień, to, co miało stały dzień w przeszłości
+  // i nie jest zrobione (odcinek, temat, słówka, zadania tego dnia: „paczka dnia”), nie wchodzi całe na dziś. Paczki
+  // przechodzą po kolei na kolejne dni, do ostatniego stałego dnia, najwyżej jedna z odcinkiem dziennie i w limicie minut
+  // dnia (K.celMinut, z tym, co dzień ma już w planie). Gdy tak się nie zmieszczą, limit rośnie do plan.limitZaleglych
+  // (domyślnie K.LIMIT_ZALEGLYCH). Gdy i to za mało: najpierw tematy i słówka (np. zwroty obowiązkowe), potem odcinki
+  // (najwyżej jeden zaległy dziennie, nie przed swoim tematem), potem zadania; co się nie zmieści, jest poza planem:
+  // nowe słówka i zadania w „Więcej zadań” (Ćwiczenia), tematy w Materiałach, odcinki w Filmach. Liczy się stan z początku
+  // dnia (zrobione dziś zostaje dzisiejsze), więc rozkład nie zmienia się w ciągu dnia; jutro liczy się od nowa.
+  // Wynik jak K.harmonogram (dni po przesunięciu), a do tego: odlozone {id nowej pozycji: true} (poza planem),
+  // pominiete {"film:ID" albo "gram:ID": true} (poza planem), niedostepne {id odcinka, którego nie ma na urządzeniu: true}
+  // (też w pominiete), przesuniete {dzień z harmonogramu: dzień w planie albo null},
+  // limit: null (nic nie minęło), "dzien" (w limicie dnia) albo podniesiony limit w minutach, wgHarmonogramu: K.harmonogram.
+  K.LIMIT_ZALEGLYCH = 75;
+  var TOLERANCJA_MIN = 5;
+  // ostatnia nauka pozycji przed chwilą t (historia trzyma ostatnie oceny)
+  function ostatnioPrzed(p, t) {
+    var st = p && p.srs, w = 0;
+    if (!st) return 0;
+    if (st.ostatnio && st.ostatnio < t) return st.ostatnio;
+    (p.historia || []).forEach(function (h) { if (h && h.t < t && h.t > w) w = h.t; });
+    return w;
+  }
+  K.rozklad = function (projekt, teraz) {
+    var harm = K.harmonogram(projekt);
+    var w = { filmy: Object.assign({}, harm.filmy), material: Object.assign({}, harm.material), elementy: Object.assign({}, harm.elementy),
+      zalegle: harm.zalegle, odlozone: {}, pominiete: {}, niedostepne: {}, przesuniete: {}, limit: null, wgHarmonogramu: harm };
+    var E = DT.dane.kartkowka(projekt);
+    if (!E || !(E > teraz)) return w;
+    var dzis = U.poczatekDnia(teraz), kluczDzis = U.kluczDnia(teraz);
+    var ostatni = null;
+    [harm.filmy, harm.material, harm.elementy].forEach(function (m) { for (var k in m) if (!ostatni || m[k] > ostatni) ostatni = m[k]; });
+    if (!ostatni) return w;
+    var up = K.ustawieniaPlanu(projekt), plU = up.pl;
+    var paczki = {}, zalegle = [];
+    var paczka = function (d) {
+      if (!paczki[d]) { paczki[d] = { dzien: d, filmy: [], material: [], rdzen: [], zadania: [], minFilm: 0, minMat: 0, minRdzen: 0, minZad: 0 }; zalegle.push(d); }
+      return paczki[d];
+    };
+    Object.keys(harm.filmy).forEach(function (id) {
+      var d = harm.filmy[id], f = K.film(projekt, id), kon = K.obejrzany(id);
+      if (d >= kluczDzis || !f || (kon && kon < dzis)) return;
+      // odcinka, którego nie ma na tym urządzeniu, nie przenoszę z dnia na dzień: wejdzie do planu, gdy się pojawi
+      if (K.filmDostepny(id) === false) { delete w.filmy[id]; w.pominiete["film:" + id] = true; w.niedostepne[id] = true; return; }
+      var p = paczka(d); p.filmy.push(id); p.minFilm += K.minutFilmu(f);
+    });
+    var poz = null;
+    Object.keys(harm.material).forEach(function (k) {
+      var d = harm.material[k];
+      if (d >= kluczDzis) return;
+      var i = k.indexOf(":"), typ = k.slice(0, i), id = k.slice(i + 1);
+      poz = poz || K.pozycje(projekt);
+      var x = (typ === "gram" ? poz.gram : typ === "tekst" ? poz.teksty : typ === "wyp" ? poz.wyp : []).filter(function (q) { return q.id === id; })[0];
+      var zr = x ? K.zrobione(projekt, x) : null;
+      if (!x || (zr && zr < dzis)) return;
+      var p = paczka(d); p.material.push(k); p.minMat += x.min;
+    });
+    var nowaRano = function (st) { return !st || st.stan === "nowa" || st.pierwszaNauka >= dzis; };
+    K.elementyNauki(projekt, projekt.szablon && projekt.szablon.podgrupy).forEach(function (e) {
+      var d = harm.elementy[e.id];
+      if (!d || d >= kluczDzis) return;
+      var pp = projekt.postep[e.id], st = pp && pp.srs, sek;
+      // nowa na początku dnia albo poznana, której od stałego dnia nie było (powtórka odświeżająca)
+      if (nowaRano(st)) sek = K.sekundy(e, true, plU);
+      else if (ostatnioPrzed(pp, dzis) < U.zLokalnej(d)) sek = K.sekundy(e, false, plU);
+      else return;
+      var p = paczka(d);
+      if (e.rodzaj && !e.znaczenia) { p.zadania.push(e.id); p.minZad += sek / 60; } else { p.rdzen.push(e.id); p.minRdzen += sek / 60; }
+    });
+    // po plan.noweDo nowe pozycje bez stałego dnia nie wchodzą już do planu naraz (dni na próbne kolokwia i powtórki):
+    // są w „Więcej zadań”, tak jak odłożone z dni, które minęły
+    var noweDoK = plU.noweDo ? U.kluczDnia(U.zLokalnej(plU.noweDo)) : null;
+    if (noweDoK && kluczDzis > noweDoK) {
+      K.elementyNauki(projekt, projekt.szablon && projekt.szablon.podgrupy).forEach(function (e) {
+        if (!harm.elementy[e.id] && nowaRano(projekt.postep[e.id] && projekt.postep[e.id].srs)) w.odlozone[e.id] = true;
+      });
+    }
+    if (!zalegle.length) return w;
+    zalegle.sort();
+    // dni do ostatniego stałego dnia (bez dnia kolokwium)
+    var okno = [], kluczE = U.kluczDnia(E);
+    for (var i = 0; i < 60; i++) {
+      var dd = new Date(dzis); dd.setDate(dd.getDate() + i);
+      var kd = U.kluczDnia(dd.getTime());
+      if (kd > ostatni || kd >= kluczE) break;
+      okno.push(kd);
+    }
+    // co dni okna mają już w planie (bez zaległych paczek; stan z początku dnia); bezDod: pozycje, których też nie liczyć
+    var baza = null, bez = {};
+    var liczZajete = function (bezDod) {
+      var z = okno.map(function () { return 0; });
+      if (!okno.length) return z;
+      var b = bez;
+      if (bezDod) { b = Object.assign({}, bez); Object.keys(bezDod).forEach(function (id) { b[id] = true; }); }
+      var plan0 = K.plan(projekt, teraz, { harm: baza, poczatekDnia: true, bez: b });
+      (plan0 ? plan0.dni : []).forEach(function (dz) { var j = okno.indexOf(dz.klucz); if (j >= 0) z[j] = dz.minuty; });
+      return z;
+    };
+    if (okno.length) {
+      var wPaczce = {};
+      baza = { filmy: {}, material: {}, elementy: {}, zalegle: harm.zalegle, odlozone: {}, pominiete: {} };
+      zalegle.forEach(function (d) {
+        var p = paczki[d];
+        p.filmy.forEach(function (id) { wPaczce["film:" + id] = true; });
+        p.material.forEach(function (k) { wPaczce[k] = true; });
+        p.rdzen.concat(p.zadania).forEach(function (id) { wPaczce["el:" + id] = true; });
+      });
+      Object.keys(w.filmy).forEach(function (id) { if (wPaczce["film:" + id]) baza.pominiete["film:" + id] = true; else baza.filmy[id] = w.filmy[id]; });
+      Object.keys(w.pominiete).forEach(function (k) { baza.pominiete[k] = true; });
+      Object.keys(harm.material).forEach(function (k) { if (wPaczce[k]) baza.pominiete[k] = true; else baza.material[k] = harm.material[k]; });
+      Object.keys(harm.elementy).forEach(function (id) { if (wPaczce["el:" + id]) bez[id] = true; else baza.elementy[id] = harm.elementy[id]; });
+    }
+    var zajete = liczZajete(null);
+    var podniesiony = plU.limitZaleglych > 0 ? +plU.limitZaleglych : K.LIMIT_ZALEGLYCH;
+    var limitDnia = okno.map(function (k) { return K.celMinut(projekt, U.zLokalnej(k + "T12:00")); });
+    var limitDo = function (c) { return limitDnia.map(function (x) { return Math.max(x, c); }); };
+    var miesci = function (zaj, limity, j, min) { return zaj[j] + min <= limity[j] + TOLERANCJA_MIN; };
+    // całe paczki po kolei, najwyżej jedna z odcinkiem dziennie; null, gdy któraś nie zmieści się do ostatniego dnia
+    function calosc(limity) {
+      var zaj = zajete.slice(), wynik = {}, ost = 0, ostF = -1;
+      for (var n = 0; n < zalegle.length; n++) {
+        var p = paczki[zalegle[n]], min = p.minFilm + p.minMat + p.minRdzen + p.minZad, zF = p.filmy.length > 0;
+        var j = zF ? Math.max(ost, ostF + 1) : ost;
+        while (j < okno.length && !miesci(zaj, limity, j, min)) j++;
+        if (j >= okno.length) return null;
+        zaj[j] += min; ost = j;
+        if (zF) ostF = j;
+        wynik[p.dzien] = { film: j, mat: j, rdzen: j, zadania: j };
+      }
+      return wynik;
+    }
+    // najpierw słówka (zwroty obowiązkowe są krótkie), potem tematy (każde osobno, kilka w dniu, gdy się mieszczą), potem
+    // odcinki (najwyżej jeden zaległy dziennie, nie przed swoim tematem), potem zadania; czego nie ma gdzie zmieścić,
+    // zostaje poza planem
+    function zPierwszenstwem(limity) {
+      var zaj = zajete.slice(), wynik = {}, ostM = 0, ostR = 0, ostF = -1;
+      var poloz = function (od, min) {
+        for (var j = od; j < okno.length; j++) if (miesci(zaj, limity, j, min)) { zaj[j] += min; return j; }
+        return null;
+      };
+      zalegle.forEach(function (d) {
+        var p = paczki[d], r = wynik[d] = { film: null, mat: null, rdzen: null, zadania: null };
+        if (p.rdzen.length) { r.rdzen = poloz(ostR, p.minRdzen); if (r.rdzen != null) ostR = r.rdzen; }
+      });
+      zalegle.forEach(function (d) {
+        var p = paczki[d], r = wynik[d];
+        if (p.material.length) { r.mat = poloz(ostM, p.minMat); if (r.mat != null) ostM = r.mat; }
+        // bez tematu i słówek: odcinek i zadania od dnia poprzedniej paczki
+        r.od = r.mat != null ? r.mat : r.rdzen != null ? r.rdzen : (p.material.length || p.rdzen.length) ? null : Math.max(ostM, ostR);
+      });
+      zalegle.forEach(function (d) {
+        var p = paczki[d], r = wynik[d];
+        if (!p.filmy.length || r.od == null) return;
+        r.film = poloz(Math.max(r.od, ostF + 1), p.minFilm);
+        if (r.film != null) ostF = r.film;
+      });
+      zalegle.forEach(function (d) {
+        var p = paczki[d], r = wynik[d];
+        if (p.zadania.length && r.od != null) r.zadania = poloz(r.od, p.minZad);
+      });
+      return wynik;
+    }
+    // w limicie dnia; gdy nie, najniższy wyższy limit (co 5 minut do podniesionego), przy którym wszystko się zmieści;
+    // gdy i to nie: z pierwszeństwem w podniesionym limicie
+    var najnizszy = Math.min.apply(null, limitDnia.concat([podniesiony]));
+    function uloz() {
+      var prz = calosc(limitDnia), lim = "dzien";
+      for (var c = Math.ceil((najnizszy + 1) / 5) * 5; !prz && c <= podniesiony; c += 5) { prz = calosc(limitDo(c)); lim = c; }
+      if (!prz) { prz = zPierwszenstwem(limitDo(podniesiony)); lim = podniesiony; }
+      return { prz: prz, limit: lim };
+    }
+    // ocena ułożenia, po kolei: zaległe słówka i tematy poza planem (temat waży jak 10 słówek), minuty ponad podniesiony
+    // limit (z tolerancją) w dniach okna razem z tym, co dni mają już w planie, a na końcu strata: odcinki poza planem
+    // (odcinek waży jak 12 nowych pozycji) i nowe pozycje odłożone, by zrobić miejsce (odl)
+    function ocena(prz, odl) {
+      var zaj = zajete.slice(), brak = 0, bezFilmu = 0, nad = 0;
+      var dodaj = function (j, min) { if (j != null) zaj[j] += min; };
+      zalegle.forEach(function (d) {
+        var p = paczki[d], r = prz[d];
+        if (p.rdzen.length && r.rdzen == null) brak += p.rdzen.length;
+        if (p.material.length && r.mat == null) brak += 10 * p.material.length;
+        if (p.filmy.length && r.film == null) bezFilmu += p.filmy.length;
+        if (p.filmy.length) dodaj(r.film, p.minFilm);
+        dodaj(r.mat, p.minMat); dodaj(r.rdzen, p.minRdzen); dodaj(r.zadania, p.minZad);
+      });
+      zaj.forEach(function (z, j) { nad += Math.max(0, z - (Math.max(limitDnia[j], podniesiony) + TOLERANCJA_MIN)); });
+      return { brak: brak, nad: Math.round(nad), bezFilmu: bezFilmu, strata: 12 * bezFilmu + odl };
+    }
+    var lepsza = function (a, b) {
+      return a.brak !== b.brak ? a.brak < b.brak : a.nad !== b.nad ? a.nad < b.nad : a.strata < b.strata;
+    };
+    var doPoprawy = function (o) { return o.brak > 0 || o.bezFilmu > 0 || o.nad > 0; };
+    // dodatek: minuty dni okna, których ocena nie widzi (np. powtórki pozycji z przesuniętych paczek), z prognozy planu (niżej)
+    var dodatek = okno.map(function () { return 0; }), wolne = null;
+    var zajeteZ = function (bezDod) { return liczZajete(bezDod).map(function (x, j) { return x + dodatek[j]; }); };
+    // Gdy zaległe słówka, tematy albo odcinki nie mieszczą się nawet w podniesionym limicie albo dzień wychodzi ponad niego (np.
+    // start kilka dni przed kolokwium), miejsce mogą zrobić nowe pozycje bez stałego dnia (plan rozkłada je do plan.noweDo; np.
+    // tabele: „ostatnie do nauczenia”), od końca listy, po 10 naraz; wygrywa najlepsze ułożenie według oceny (odcinek
+    // nie wypiera więcej niż 12 takich pozycji); odłożone są w „Więcej zadań”.
+    function wybierz() {
+      zajete = zajeteZ(null);
+      var u = uloz(), najl = { o: ocena(u.prz, 0), u: u, odl: [], zaj: zajete };
+      if (!doPoprawy(najl.o)) return najl;
+      if (!wolne) wolne = K.elementyNauki(projekt, projekt.szablon && projekt.szablon.podgrupy).filter(function (e) {
+        return !harm.elementy[e.id] && !bez[e.id] && nowaRano(projekt.postep[e.id] && projekt.postep[e.id].srs);
+      });
+      for (var ile = 10; doPoprawy(najl.o) && ile < wolne.length + 10; ile += 10) {
+        var odlW = wolne.slice(Math.max(0, wolne.length - ile)), bezW = {};
+        odlW.forEach(function (e) { bezW[e.id] = true; });
+        zajete = zajeteZ(bezW);
+        var u2 = uloz(), o2 = ocena(u2.prz, odlW.length);
+        if (lepsza(o2, najl.o)) najl = { o: o2, u: u2, odl: odlW, zaj: zajete };
+      }
+      return najl;
+    }
+    // wynik z ułożenia: odcinki, tematy i pozycje zaległych paczek w nowych dniach; czego nie ma gdzie zmieścić, poza planem
+    function zbuduj(najl) {
+      var v = Object.assign({}, w, { filmy: Object.assign({}, w.filmy), material: Object.assign({}, w.material), elementy: Object.assign({}, w.elementy),
+        odlozone: Object.assign({}, w.odlozone), pominiete: Object.assign({}, w.pominiete), przesuniete: {}, limit: najl.u.limit });
+      najl.odl.forEach(function (e) { v.odlozone[e.id] = true; });
+      var odloz = function (id) {
+        delete v.elementy[id];
+        if (nowaRano(projekt.postep[id] && projekt.postep[id].srs)) v.odlozone[id] = true;
+      };
+      zalegle.forEach(function (d) {
+        var p = paczki[d], r = najl.u.prz[d];
+        var dzien = function (j) { return j != null ? okno[j] : null; };
+        var dF = dzien(r.film), dM = dzien(r.mat), dR = dzien(r.rdzen), dZ = dzien(r.zadania);
+        p.filmy.forEach(function (id) { if (dF) v.filmy[id] = dF; else { delete v.filmy[id]; v.pominiete["film:" + id] = true; } });
+        p.material.forEach(function (k) { if (dM) v.material[k] = dM; else { delete v.material[k]; v.pominiete[k] = true; } });
+        p.rdzen.forEach(function (id) { if (dR) v.elementy[id] = dR; else odloz(id); });
+        p.zadania.forEach(function (id) { if (dZ) v.elementy[id] = dZ; else odloz(id); });
+        v.przesuniete[d] = dF || dM || dR || dZ || null;
+      });
+      return v;
+    }
+    // Prognoza planu z tym ułożeniem: gdy dzień okna wychodzi ponad podniesiony limit z tolerancją (powtórki pozycji
+    // z przesuniętych paczek, których ocena nie liczy), te minuty wchodzą do zajętych i ułożenie liczę jeszcze raz
+    // (najwyżej 2 razy). Zostaje ułożenie z najmniejszą liczbą minut ponad limit w prognozie (różnice poniżej 10 min się nie
+    // liczą), a przy równych: według oceny (najpierw słówka i tematy). Limit jest ważniejszy niż pełny plan zaległości:
+    // reszta przechodzi do „Więcej zadań” i do Materiałów.
+    var lepszyWynik = function (a, b) { return a.nad !== b.nad ? a.nad < b.nad : lepsza(a, b); };
+    var najl = wybierz(), v = zbuduj(najl), wybrany = null;
+    for (var runda = 0; runda <= 2; runda++) {
+      var pr = K.plan(projekt, teraz, { harm: v, poczatekDnia: true }), minuty = okno.map(function () { return 0; });
+      (pr ? pr.dni : []).forEach(function (dz) { var j = okno.indexOf(dz.klucz); if (j >= 0) minuty[j] = dz.minuty; });
+      var oczek = najl.zaj.slice(), nadP = 0;
+      zalegle.forEach(function (d) {
+        var p = paczki[d], r = najl.u.prz[d];
+        if (p.filmy.length && r.film != null) oczek[r.film] += p.minFilm;
+        if (r.mat != null) oczek[r.mat] += p.minMat;
+        if (r.rdzen != null) oczek[r.rdzen] += p.minRdzen;
+        if (r.zadania != null) oczek[r.zadania] += p.minZad;
+      });
+      minuty.forEach(function (m, j) { nadP += Math.max(0, m - (Math.max(limitDnia[j], podniesiony) + TOLERANCJA_MIN)); });
+      var oc = { brak: najl.o.brak, nad: Math.floor(nadP / 10), strata: najl.o.strata };
+      if (!wybrany || lepszyWynik(oc, wybrany.o)) wybrany = { o: oc, v: v };
+      if (nadP <= 0 || runda === 2) break;
+      minuty.forEach(function (m, j) { dodatek[j] += Math.max(0, m - oczek[j]); });
+      najl = wybierz();
+      v = zbuduj(najl);
+    }
+    return wybrany.v;
+  };
+
+  // Odłożone pozycje (K.rozklad: nowe z dni, które minęły, bez miejsca w planie) w grupach do „Więcej zadań” w Ćwiczeniach:
+  // [{id, nazwa, ids, karty}], najpierw słówka (grupa słówek), potem zadania (grupa zadań z zeszytu).
+  K.odlozoneGrupy = function (projekt, teraz, rozklad) {
+    var odl = (rozklad || K.rozklad(projekt, teraz)).odlozone || {};
+    if (!Object.keys(odl).length) return [];
+    var nazwyZad = {}, podgr = DT.dane.podgrupy(projekt), grupy = {}, karty = [], zadania = [];
+    K.grupyZadan(projekt).forEach(function (g) { nazwyZad[g.id] = g.nazwa || g.id; });
+    K.elementyNauki(projekt, projekt.szablon && projekt.szablon.podgrupy).forEach(function (e) {
+      if (!odl[e.id]) return;
+      var zad = !!(e.rodzaj && !e.znaczenia), klucz, nazwa;
+      if (zad) { klucz = "zad:" + (e.grupa || ""); nazwa = nazwyZad[e.grupa] || "Zadania"; }
+      else {
+        var g = podgr.filter(function (x) { return (e.podgrupy || []).indexOf(x.id) >= 0; })[0];
+        klucz = "karty:" + (g ? g.id : ""); nazwa = g ? g.nazwa : "Słówka";
+      }
+      if (!grupy[klucz]) { grupy[klucz] = { id: klucz, nazwa: nazwa, ids: [], karty: !zad }; (zad ? zadania : karty).push(grupy[klucz]); }
+      grupy[klucz].ids.push(e.id);
+    });
+    return karty.concat(zadania);
+  };
+
+  // Najmniej powtórek do dnia (plan.powtorkiMin = {grupy, od, do, ile}, od 1.9.0), np. zwroty obowiązkowe: do 5.01 każdy
+  // co najmniej 2 razy. Liczą się powtórki w różnych dniach od dnia „od” do „do”, bez dnia pierwszej nauki. Brakująca
+  // powtórka wypada, gdy od ostatniej minęło tyle dni, ile przypada na każdą brakującą do dnia „do” (np. poznane 31.12,
+  // do 5.01, 2 razy: 2.01 i 4.01). Zwykłe terminy powtórek liczą się do tej liczby.
+  K.powtorkiMin = function (projekt) {
+    var pm = ((projekt && projekt.ustawienia && projekt.ustawienia.plan) || {}).powtorkiMin;
+    if (!pm || typeof pm !== "object" || !Array.isArray(pm.grupy) || !DZIEN_RE.test(pm.do || "") || !(pm.ile > 0)) return null;
+    return { grupy: pm.grupy, od: DZIEN_RE.test(pm.od || "") ? pm.od : null, do: pm.do, ile: Math.round(pm.ile) };
+  };
+  K.wGrupachPowtorek = function (pm, e) {
+    var gr = e.podgrupy || (e.grupa ? [e.grupa] : []);
+    return gr.some(function (g) { return pm.grupy.indexOf(g) >= 0; });
+  };
+  // Czy dziś (dzienT: początek dnia) wypada brakująca powtórka: liczone dni powtórek, ostatnia nauka (początek dnia albo null).
+  K.powtorkaPotrzebna = function (pm, liczone, ostatnioT, dzienT) {
+    var k = U.kluczDnia(dzienT);
+    if (k > pm.do || (pm.od && k < pm.od)) return false;
+    if (ostatnioT != null && U.kluczDnia(ostatnioT) === k) return false;
+    var brak = pm.ile - liczone;
+    if (brak <= 0) return false;
+    var dniDoKonca = U.roznicaDni(dzienT, U.zLokalnej(pm.do)) + 1;
+    var odOst = ostatnioT != null ? U.roznicaDni(ostatnioT, dzienT) : 99;
+    return odOst >= Math.max(1, Math.floor(dniDoKonca / brak));
+  };
+  K.dniPowtorek = function (pm, p) {
+    var st = p && p.srs, pierwszy = st && st.pierwszaNauka ? U.kluczDnia(st.pierwszaNauka) : null, dni = {};
+    ((p && p.historia) || []).forEach(function (x) {
+      if (!(x.ocena >= 1)) return;
+      var k = U.kluczDnia(x.t);
+      if (k === pierwszy || (pm.od && k < pm.od) || k > pm.do) return;
+      dni[k] = true;
+    });
+    return Object.keys(dni).length;
+  };
+  // {id: dzisiejszy dzień} pozycji, którym dziś wypada brakująca powtórka (dołączane do stałych dni kolejki dnia);
+  // pozycja ze stałym dniem w przyszłości (harmonogram) czeka na swój dzień.
+  K.powtorkiMinDzis = function (projekt, el, teraz, stale) {
+    var pm = K.powtorkiMin(projekt), wynik = {};
+    if (!pm) return wynik;
+    var dzienT = U.poczatekDnia(teraz), k = U.kluczDnia(teraz);
+    stale = stale || {};
+    el.forEach(function (e) {
+      if (!K.wGrupachPowtorek(pm, e) || (stale[e.id] && stale[e.id] > k)) return;
+      var p = projekt.postep[e.id], st = p && p.srs;
+      if (!st || st.stan === "nowa") return;
+      if (K.powtorkaPotrzebna(pm, K.dniPowtorek(pm, p), st.ostatnio ? U.poczatekDnia(st.ostatnio) : null, dzienT)) wynik[e.id] = k;
+    });
+    return wynik;
+  };
+
+  // Codziennie choć jedno układanie zdań (plan.zdanDziennie, od 1.9.0): gdy w kolejce dnia nie ma zadania „zdanie”
+  // i dziś jeszcze żadnego nie było, dochodzi najsłabsze poznane (rano przed kolokwium tylko poznane), a gdy żadne
+  // nie jest poznane, pierwsze nowe (bez stałego dnia w przyszłości). Zmienia i zwraca kolejkę q.
+  K.zdaniaDnia = function (projekt, el, q, teraz, stale) {
+    var n = Math.round(+(((projekt && projekt.ustawienia && projekt.ustawienia.plan) || {}).zdanDziennie) || 0);
+    if (n <= 0 || !q) return q;
+    var dzis = U.kluczDnia(teraz);
+    stale = stale || {};
+    var st = function (e) { return projekt.postep[e.id] && projekt.postep[e.id].srs; };
+    var wKolejce = {};
+    q.ids.forEach(function (id) { wKolejce[id] = true; });
+    var dzisiaj = function (e) { var s = st(e); return !!(s && s.ostatnio && U.kluczDnia(s.ostatnio) === dzis); };
+    var zd = el.filter(function (e) { return e.rodzaj === "zdanie"; });
+    var jest = zd.filter(function (e) { return wKolejce[e.id] || dzisiaj(e); }).length;
+    if (jest >= n) return q;
+    var kand = zd.filter(function (e) { return !wKolejce[e.id] && !dzisiaj(e) && !(stale[e.id] && stale[e.id] > dzis); });
+    var poznane = kand.filter(function (e) { var s = st(e); return s && s.stan !== "nowa"; })
+      .sort(function (a, b) { return DT.srs.R(st(a), teraz) - DT.srs.R(st(b), teraz); });
+    var nowe = q.tryb === "poranek" ? [] : kand.filter(function (e) { var s = st(e); return !s || s.stan === "nowa"; });
+    poznane.concat(nowe).slice(0, n - jest).forEach(function (e) {
+      q.ids.push(e.id);
+      if (poznane.indexOf(e) >= 0) q.powtorki = (q.powtorki || 0) + 1; else q.nowe = (q.nowe || 0) + 1;
+    });
+    return q;
+  };
+
   // Ćwiczenia tematu gramatyki w planie dnia: po kolei z każdego rodzaju (luki, przekształcenia, zdania, tłumaczenia),
   // najwyżej plan.gramZadan; bez limitu wszystkie.
   K.gramWPlanie = function (projekt, temat) {
     var zad = DT.dane.zadania(projekt).filter(function (z) { return z.temat === temat; });
     var pl = (projekt && projekt.ustawienia && projekt.ustawienia.plan) || {};
-    var max = pl.gramZadan;
+    // plan.gramZadanTematu ({temat: liczba}, od 1.9.0): mniej (albo więcej) ćwiczeń w planie przy wybranych tematach
+    var wt = pl.gramZadanTematu && typeof pl.gramZadanTematu === "object" ? pl.gramZadanTematu[temat] : null;
+    var max = wt > 0 ? wt : pl.gramZadan;
     if (!(max > 0) || zad.length <= max) return zad;
     var rodzaje = [], wg = {};
     zad.forEach(function (z) { if (!wg[z.rodzaj]) { wg[z.rodzaj] = []; rodzaje.push(z.rodzaj); } wg[z.rodzaj].push(z); });
@@ -7828,6 +8391,14 @@ var DT = typeof DT !== "undefined" ? DT : {};
       }
     }
     return zad.filter(function (z) { return wybrane[z.id]; });
+  };
+
+  // „Więcej zadań” tematu (od 1.9.0): ćwiczenia spoza planu dnia, w Ćwiczeniach i Materiałach, bez terminu
+  // (plan na nie nie czeka; zrobione z błędem wracają w powtórkach jak inne ćwiczenia z gramatyki).
+  K.gramWiecej = function (projekt, temat) {
+    var wPlanie = {};
+    K.gramWPlanie(projekt, temat).forEach(function (z) { wPlanie[z.id] = true; });
+    return DT.dane.zadania(projekt).filter(function (z) { return z.temat === temat && !wPlanie[z.id]; });
   };
 
   // Słówko w obie strony (fiszka + obcy → polski + polski → obcy, powtórka + krok w drugą stronę).
@@ -7969,9 +8540,22 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return Math.max(0, Math.min(pozostalo, Math.ceil((pozostalo + zrobioneDzis) / dni) - zrobioneDzis));
   }
 
-  // Cel minut nauki w danym dniu: w okresie lekkim plan.minutLekko (gdy ustawione), poza nim plan.minutDziennie.
+  // Minuty z plan.minutWgDni ({"RRRR-MM-DD": minuty}, od tego dnia do następnego wpisu) albo null (dzień przed pierwszym wpisem).
+  K.minutWgDni = function (projekt, t) {
+    var pl = (projekt && projekt.ustawienia && projekt.ustawienia.plan) || {};
+    var md = pl.minutWgDni;
+    if (!md || typeof md !== "object" || Array.isArray(md)) return null;
+    var k = U.kluczDnia(t), wynik = null;
+    Object.keys(md).filter(function (d) { return DZIEN_RE.test(d) && md[d] > 0; }).sort().forEach(function (d) { if (d <= k) wynik = md[d]; });
+    return wynik;
+  };
+
+  // Cel minut nauki w danym dniu: plan.minutWgDni (gdy jest wpis na ten dzień albo wcześniej), w okresie lekkim plan.minutLekko
+  // (gdy ustawione), poza nim plan.minutDziennie.
   K.celMinut = function (projekt, t) {
     var pl = (projekt && projekt.ustawienia && projekt.ustawienia.plan) || {};
+    var wgDni = K.minutWgDni(projekt, t);
+    if (wgDni) return wgDni;
     var lekko = U.zLokalnej(pl.lekkoDo);
     if (pl.minutLekko > 0 && !isNaN(lekko) && U.roznicaDni(t, lekko) >= 0) return pl.minutLekko;
     return pl.minutDziennie || 60;
@@ -7995,7 +8579,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
   };
 
   // Plan dni od dziś do kolokwium. Każdy dzień: bloki {typ, id, tytul, min, zrobione}.
-  // nauka = słówka i zadania (powtórki i nowe), gram/tekst/wyp = materiał, probne = próbne kolokwium, rano = rozgrzewka.
+  // nauka = słówka i zadania (powtórki i nowe), gram/tekst/wyp = materiał, film = odcinek z Panem Poliglotą,
+  // probne = próbne kolokwium, rano = rozgrzewka. Dzień z odcinkiem: najpierw odcinek i materiał ze stałym dniem
+  // (np. temat odcinka), potem słówka i zadania; w inne dni najpierw słówka i zadania, potem materiał.
   K.plan = function (projekt, teraz, opcje) {
     opcje = opcje || {};
     var E = DT.dane.kartkowka(projekt);
@@ -8005,12 +8591,21 @@ var DT = typeof DT !== "undefined" ? DT : {};
     var up = K.ustawieniaPlanu(projekt), pl = up.pl;
     var lekki = function (t) { return !isNaN(up.lekkoDo) && U.roznicaDni(t, up.lekkoDo) >= 0; };
     var poz = K.pozycje(projekt);
+    // stałe dni po rozkładzie dni, które minęły (opcje.harm: gotowy rozkład, np. bez zaległych paczek przy liczeniu rozkładu)
+    var harm = opcje.harm || K.rozklad(projekt, teraz);
+    var odlozone = harm.odlozone || {}, pominiete = harm.pominiete || {};
     var limitProbnego = (projekt.szablon && projekt.szablon.limitMin) || 90;
     var probneDzis = (projekt.symulacje || []).some(function (s) { return s.tryb === "kolokwium" && U.kluczDnia(s.t) === kluczDzis; });
 
-    // stan kolejek materiału
+    // stan kolejek materiału; materiał ze stałym dniem (plan.harmonogram) stoi osobno, w swoim dniu
+    var stale = [];
     var kolejki = ["gram", "teksty", "wyp"].map(function (k) {
-      var lista = poz[k];
+      var lista = poz[k].filter(function (p) {
+        if (pominiete[p.typ + ":" + p.id]) return false;
+        var d = harm.material[p.typ + ":" + p.id];
+        if (d) stale.push({ p: p, dzien: d });
+        return !d;
+      });
       var typ = k;
       var zr = lista.map(function (p) { return K.zrobione(projekt, p); });
       return {
@@ -8019,48 +8614,98 @@ var DT = typeof DT !== "undefined" ? DT : {};
         dzis: lista.filter(function (p, i) { return zr[i] && U.kluczDnia(zr[i]) === kluczDzis; })
       };
     });
+    // odcinki ze stałym dniem (odcinek bez dnia jest tylko w Filmach i przy swoim temacie)
+    // (w jednym dniu najpierw ten, który miał wcześniejszy dzień: zaległy przed dzisiejszym)
+    var pierwotne = (harm.wgHarmonogramu || harm).filmy || {};
+    var odcinki = Object.keys(harm.filmy).map(function (id) {
+      var f = K.film(projekt, id);
+      return f ? { b: { typ: "film", id: id, tytul: f.tytul || id, min: K.minutFilmu(f), temat: f.temat || null }, dzien: harm.filmy[id], pierwotny: pierwotne[id] || harm.filmy[id] } : null;
+    }).filter(Boolean).sort(function (a, b) {
+      return a.dzien < b.dzien ? -1 : a.dzien > b.dzien ? 1 : a.pierwotny < b.pierwotny ? -1 : a.pierwotny > b.pierwotny ? 1 : 0;
+    });
 
     // nauka (słówka i zadania): dziś z kolejki SRS, kolejne dni szacunkowo
-    var el = K.elementyNauki(projekt, projekt.szablon && projekt.szablon.podgrupy);
-    var nowe = el.filter(function (e) { var st = projekt.postep[e.id] && projekt.postep[e.id].srs; return !st || st.stan === "nowa"; });
-    var srNowe = nowe.length ? nowe.reduce(function (a, e) { return a + K.sekundy(e, true, pl); }, 0) / nowe.length : pl.sekNowa;
+    // opcje.poczatekDnia: stan z początku dnia (do rozkładu dni, które minęły): poznane dziś po raz pierwszy liczą się
+    // jako nowe, a powtórzone dziś jako dzisiejsze powtórki
+    var poczatek = !!opcje.poczatekDnia;
+    var stanEl = function (e) { return projekt.postep[e.id] && projekt.postep[e.id].srs; };
+    var nowa = function (e) { var st = stanEl(e); return !st || st.stan === "nowa" || (poczatek && st.pierwszaNauka >= dzis); };
+    // nowe pozycje odłożone przy rozkładzie („Więcej zadań”) nie wchodzą do planu, a opcje.bez ({id: true}) wcale
+    var bez = opcje.bez || {};
+    var el = K.elementyNauki(projekt, projekt.szablon && projekt.szablon.podgrupy).filter(function (e) { return !bez[e.id] && !(odlozone[e.id] && nowa(e)); });
+    var nowe = el.filter(nowa);
+    // nowe ze stałym dniem (harmonogram) wchodzą w swoim dniu (zaległe: dziś), pozostałe równo do plan.noweDo
+    var noweWgDnia = {};
+    nowe.forEach(function (e) {
+      var d = harm.elementy[e.id];
+      if (!d) return;
+      if (d < kluczDzis) d = kluczDzis;
+      (noweWgDnia[d] = noweWgDnia[d] || []).push(e);
+    });
+    var noweWolne = nowe.filter(function (e) { return !harm.elementy[e.id]; });
+    var srNowe = noweWolne.length ? noweWolne.reduce(function (a, e) { return a + K.sekundy(e, true, pl); }, 0) / noweWolne.length : pl.sekNowa;
     var srPowt = el.length ? el.reduce(function (a, e) { return a + K.sekundy(e, false, pl); }, 0) / el.length : pl.sekPowtorka;
     var noweDo = U.zLokalnej(pl.noweDo);
-    var noweZostalo = nowe.length;
+    var noweZostalo = noweWolne.length;
     // symulacja powtórek (uczciwe minuty): znane pozycje z terminem i stabilnością, nowe od dnia wprowadzenia.
     // Odstępy i wzrost stabilności jak w FSRS dla docelowej pamięci z ustawień (95%: odstęp ok. 0,46 × stabilność,
     // 90%: ok. 1 × stabilność); co trzecia nowa pozycja ma błąd przy pierwszej nauce i wraca nazajutrz,
     // a część powtórek kończy się błędem (5% przy 95%, 10% przy 90%) i wraca nazajutrz.
     // Tryb „do kolokwium”: odstęp najwyżej połowa czasu do okna końcowego, a końcowe powtórki w ostatnich dniach.
+    // Stały dzień poznanej pozycji (harmonogram, zaległości): powtórka w tym dniu, nie wcześniej.
     var usrs = DT.dane.ustawieniaSrs(projekt);
     var okno = DT.srs.oknoKoncowe(E), oknoDni = Math.max(1, usrs.oknoDni || 1);
     var R = usrs.trybKartkowki !== false ? (usrs.retencjaKartkowka || 0.95) : (usrs.retencja || 0.9);
     var wsp = DT.srs.wspolczynnikOdstepu(R);
+    // pozycja symulacji: {due, s, sek, klucz i n (rozrzut przy równych dniach), zd (układanie zdań), pm (powtórki do plan.powtorkiMin)}
     var symul = [], nrNowej = 0, bledy = 0;
+    var pmU = K.powtorkiMin(projekt), zdanDziennie = Math.round(+pl.zdanDziennie || 0), zdDzien = false;
     el.forEach(function (e) {
-      var st = projekt.postep[e.id] && projekt.postep[e.id].srs;
-      if (st && st.stan !== "nowa") symul.push({ due: st.termin || dzis, s: Math.max(0.6, st.s || 1), sek: K.sekundy(e, false, pl) });
+      var st = stanEl(e);
+      if (nowa(e)) return;
+      var x = { due: poczatek && st.ostatnio >= dzis ? dzis : st.termin || dzis, s: Math.max(0.6, st.s || 1), sek: K.sekundy(e, false, pl), klucz: st.pierwszaNauka || 0, n: st.powtorzenia || 0, zd: e.rodzaj === "zdanie",
+        pm: pmU && K.wGrupachPowtorek(pmU, e) ? { dni: K.dniPowtorek(pmU, projekt.postep[e.id]), ost: st.ostatnio ? U.poczatekDnia(st.ostatnio) : null } : null };
+      var d = harm.elementy[e.id];
+      if (d) {
+        // stały dzień w przyszłości: powtórka dopiero wtedy; minął, a od niego jej nie było: dziś
+        var td = U.zLokalnej(d);
+        if (td > dzis) { x.due = td; x.nieWczesniej = td; }
+        else if ((st.ostatnio || 0) < td) x.due = Math.min(x.due, dzis);
+      }
+      symul.push(x);
     });
     var sekNowaSr = srNowe, sekPowtSr = srPowt;
+    // jak terminy powtórek (DT.srs), dla nauki w środku dnia
     function zaplanuj(x, dzienT) {
+      var tt = dzienT + 12 * U.GODZ;
       var dni = Math.max(1, Math.round(wsp * x.s));
-      var doOkna = (okno - dzienT) / U.DZIEN;
-      if (doOkna >= (oknoDni > 1 ? 2 + oknoDni : 2) && dni > doOkna / 2) dni = Math.max(1, Math.floor(doOkna / 2));
+      var doOkna = (okno - tt) / U.DZIEN;
+      if (doOkna >= (oknoDni > 1 ? 2 + oknoDni : 2) && dni > doOkna / 2) {
+        dni = Math.max(1, Math.floor(doOkna / 2));
+        if (usrs.rowneDni && dni >= 3) dni -= DT.srs.rozrzut(x.klucz, x.n || 0, 2);
+      }
       var t2 = dzienT + dni * U.DZIEN;
       if (dzienT < okno && t2 > okno) {
         var startOkna = okno - (oknoDni - 1) * U.DZIEN;
-        if (oknoDni > 1 && dzienT >= startOkna - 20 * U.GODZ) {
+        if (oknoDni > 1 && tt >= startOkna - 20 * U.GODZ) {
           if (x.s < 5) t2 = okno;
         } else {
-          var wcz = oknoDni > 1 ? Math.min(oknoDni - 1, DT.srs.dniPrzedOknem(x.s)) : 0;
+          var wcz = DT.srs.dniWczesniej(x.s, oknoDni, usrs.rowneDni, x.klucz);
           var cel = okno - wcz * U.DZIEN;
-          t2 = cel > dzienT + 12 * U.GODZ ? cel : okno;
+          t2 = cel > tt + 12 * U.GODZ ? cel : okno;
         }
       }
       x.due = t2;
     }
     // zwraca dodatkowe sekundy (zapomniana pozycja: jeszcze raz w tej samej sesji)
     function nastepny(x, dzienT) {
+      x.n = (x.n || 0) + 1;
+      if (x.zd) zdDzien = true;
+      if (x.pm) {
+        var kd = U.kluczDnia(dzienT);
+        if (!(x.pm.ost != null && U.kluczDnia(x.pm.ost) === kd) && kd <= pmU.do && !(pmU.od && kd < pmU.od)) x.pm.dni++;
+        x.pm.ost = dzienT;
+      }
       bledy += 1 - R;
       if (bledy >= 1) {
         bledy -= 1;
@@ -8076,20 +8721,50 @@ var DT = typeof DT !== "undefined" ? DT : {};
       var koniecDnia = dzienT + U.DZIEN, sek = 0, n = 0;
       // okres lekki: najwyżej powtorekMaxDziennie powtórek (najdawniej zaległe najpierw), reszta przechodzi na kolejny dzień
       var max = lekki(dzienT) && pl.powtorekMaxDziennie != null ? pl.powtorekMaxDziennie : Infinity;
-      symul.filter(function (x) { return x.due < koniecDnia; }).sort(function (a, b) { return a.due - b.due; }).forEach(function (x) {
-        if (n >= max) return;
-        n++;
-        sek += x.sek + nastepny(x, dzienT);
-      });
+      // także brakujące powtórki do plan.powtorkiMin (np. zwroty obowiązkowe)
+      symul.filter(function (x) { return x.due < koniecDnia || (x.pm && !(x.nieWczesniej > dzienT) && K.powtorkaPotrzebna(pmU, x.pm.dni, x.pm.ost, dzienT)); })
+        .sort(function (a, b) { return a.due - b.due; }).forEach(function (x) {
+          if (n >= max) return;
+          n++;
+          sek += x.sek + nastepny(x, dzienT);
+        });
       return { sek: sek, n: n };
     }
+    function wprowadzJedna(x, dzienT) {
+      x.klucz = dzienT + 9 * U.GODZ + nrNowej * 45000;
+      if (x.zd) zdDzien = true;
+      if (nrNowej++ % 3 === 0) { x.s = 0.6; x.due = dzienT + U.DZIEN; }
+      else zaplanuj(x, dzienT);
+      symul.push(x);
+    }
+    function nowaPozycja(e, dzienT) {
+      return { s: 4.47, sek: K.sekundy(e, false, pl), zd: e.rodzaj === "zdanie", pm: pmU && K.wGrupachPowtorek(pmU, e) ? { dni: 0, ost: dzienT } : null };
+    }
+    // nowe bez stałego dnia wchodzą po kolei, jak w kolejce dnia; zwraca sekundy pierwszej nauki
+    var kolejkaWolnych = noweWolne.slice();
     function wprowadz(ile, dzienT) {
-      for (var q = 0; q < ile; q++) {
-        var x = { s: 4.47, sek: sekPowtSr };
-        if (nrNowej++ % 3 === 0) { x.s = 0.6; x.due = dzienT + U.DZIEN; }
-        else zaplanuj(x, dzienT);
-        symul.push(x);
-      }
+      var lista = kolejkaWolnych.splice(0, ile), sek = (ile - lista.length) * sekNowaSr;
+      lista.forEach(function (e) { wprowadzJedna(nowaPozycja(e, dzienT), dzienT); sek += K.sekundy(e, true, pl); });
+      for (var q = lista.length; q < ile; q++) wprowadzJedna({ s: 4.47, sek: sekPowtSr }, dzienT);
+      return sek;
+    }
+    function wprowadzElementy(lista, dzienT) {
+      lista.forEach(function (e) { wprowadzJedna(nowaPozycja(e, dzienT), dzienT); });
+    }
+    // plan.zdanDziennie: dzień bez układania zdań dostaje powtórkę najbliższego zdania; zwraca jej sekundy
+    function zdanieDnia(dzienT) {
+      if (zdanDziennie <= 0 || zdDzien) return 0;
+      var x = symul.filter(function (y) { return y.zd; }).sort(function (a, b) { return a.due - b.due; })[0];
+      if (!x) return 0;
+      return x.sek + nastepny(x, dzienT);
+    }
+    // plan.gramPowtorki: ćwiczenia tematu z planu wchodzą do powtórek w dniu tematu (sam temat liczy już ich pierwsze zrobienie)
+    var gramPowt = K.gramPowtorki(projekt), wprowadzoneCw = {};
+    function cwiczeniaTematu(temat, dzienT) {
+      if (!gramPowt) return;
+      var lista = K.gramWPlanie(projekt, temat).filter(function (z) { return nowa(z) && !wprowadzoneCw[z.id]; });
+      lista.forEach(function (z) { wprowadzoneCw[z.id] = true; });
+      wprowadzElementy(lista, dzienT);
     }
 
     var dni = [];
@@ -8101,12 +8776,30 @@ var DT = typeof DT !== "undefined" ? DT : {};
       if (doE === 0) {
         bloki.push({ typ: "rano", id: "rano", tytul: "Rano: rozgrzewka (najsłabsze słówka i zadania)", min: Math.ceil(pl.kartRano * sekPowtSr / 60) });
       } else {
+        // odcinki i materiał ze stałym dniem: dziś też zaległe i zrobione dziś (jako zrobione), w kolejne dni niezrobione
+        var filmyDnia = [], staleDnia = [];
+        odcinki.forEach(function (o) {
+          var kon = K.obejrzany(o.b.id);
+          var jest = i === 0 ? (kon ? U.kluczDnia(kon) === kluczDzis : o.dzien <= klucz) : (!kon && o.dzien === klucz);
+          if (jest) filmyDnia.push(Object.assign({ zrobione: kon || null }, o.b));
+        });
+        stale.forEach(function (s) {
+          var zr = K.zrobione(projekt, s.p);
+          var jest = i === 0 ? (zr ? U.kluczDnia(zr) === kluczDzis : s.dzien <= klucz) : (!zr && s.dzien === klucz);
+          if (jest) staleDnia.push(Object.assign({ zrobione: zr || null }, s.p));
+        });
+        if (filmyDnia.length) bloki = bloki.concat(filmyDnia, staleDnia);
         var minNauka;
+        var harmDnia = noweWgDnia[klucz] || [];
+        zdDzien = false;
         if (i === 0 && opcje.minutyNaukiDzis != null) {
           minNauka = opcje.minutyNaukiDzis;
           powtorkiDnia(t);
-          noweZostalo -= opcje.noweDzis || 0;
-          wprowadz(opcje.noweDzis || 0, t);
+          wprowadzElementy(harmDnia, t);
+          var wolneDzis = Math.max(0, Math.min(noweZostalo, (opcje.noweDzis || 0) - harmDnia.length));
+          noweZostalo -= wolneDzis;
+          wprowadz(wolneDzis, t);
+          zdanieDnia(t);
         } else {
           var dniNowych = !isNaN(noweDo) ? U.roznicaDni(t, noweDo) + 1 : 1;
           var n = dniNowych > 0 ? Math.ceil(noweZostalo / dniNowych) : 0;
@@ -8114,26 +8807,31 @@ var DT = typeof DT !== "undefined" ? DT : {};
           n = Math.max(0, Math.min(n, noweZostalo));
           var pw = powtorkiDnia(t);
           noweZostalo -= n;
-          wprowadz(n, t);
-          minNauka = Math.ceil((n * sekNowaSr + pw.sek) / 60);
+          var sekWolnych = wprowadz(n, t);
+          wprowadzElementy(harmDnia, t);
+          var sekHarm = harmDnia.reduce(function (a, e) { return a + K.sekundy(e, true, pl); }, 0);
+          minNauka = Math.ceil((sekWolnych + sekHarm + pw.sek + zdanieDnia(t)) / 60);
         }
         bloki.push({ typ: "nauka", id: "nauka", tytul: "Słówka i zadania z zeszytu", min: minNauka });
+        if (!filmyDnia.length) bloki = bloki.concat(staleDnia);
         var dniMat = doE - up.koniecMaterialu + 1;
         if (i === 0) kolejki.forEach(function (k) { k.dzis.forEach(function (p) { bloki.push(Object.assign({ zrobione: K.zrobione(projekt, p) }, p)); }); });
         if (lekki(t)) {
-          // okres lekki: najwyżej materialuLekko materiałów dziennie, na zmianę z kolejnych kolejek,
-          // a gdy dzień jest krótszy niż cel lekkiego planu (plan.minutLekko), jeszcze kolejne do tego celu
-          var wolne = up.materialuLekko - (i === 0 ? kolejki.reduce(function (a, k) { return a + k.dzis.length; }, 0) : 0);
+          // okres lekki: najwyżej materialuLekko materiałów dziennie (razem z materiałem ze stałym dniem), na zmianę
+          // z kolejnych kolejek, a gdy dzień jest krótszy niż cel lekkiego planu (plan.minutWgDni albo plan.minutLekko),
+          // jeszcze kolejne do tego celu
+          var wolne = up.materialuLekko - staleDnia.length - (i === 0 ? kolejki.reduce(function (a, k) { return a + k.dzis.length; }, 0) : 0);
           var lekkieKolejki = kolejki.filter(function (k) { return up.lekkoTypy.indexOf(k.typ) >= 0; });
           for (var kk = 0; wolne > 0 && lekkieKolejki.some(function (k) { return k.nie.length; }); kk++) {
             var kol = lekkieKolejki[(i + kk) % lekkieKolejki.length];
             if (kol.nie.length) { bloki.push(Object.assign({ zrobione: null }, kol.nie.shift())); wolne--; }
           }
-          if (pl.minutLekko > 0) {
+          var celL = K.minutWgDni(projekt, t) || (pl.minutLekko > 0 ? pl.minutLekko : 0);
+          if (celL > 0) {
             var sumaL = bloki.reduce(function (a, b) { return a + (b.min || 0); }, 0);
             for (var kl = 0, dod = true; dod; kl++) {
               dod = false;
-              var kandL = lekkieKolejki.filter(function (k) { return k.nie.length && sumaL + k.nie[0].min <= pl.minutLekko + 5; });
+              var kandL = lekkieKolejki.filter(function (k) { return k.nie.length && sumaL + k.nie[0].min <= celL + 5; });
               if (kandL.length) {
                 var pzL = kandL[kl % kandL.length].nie.shift();
                 bloki.push(Object.assign({ zrobione: null }, pzL));
@@ -8142,7 +8840,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
             }
           }
         } else {
-          var cel = pl.minutDziennie, probneMin = up.dniProbnych.indexOf(doE) >= 0 ? limitProbnego : 0;
+          var cel = K.minutWgDni(projekt, t) || pl.minutDziennie, probneMin = up.dniProbnych.indexOf(doE) >= 0 ? limitProbnego : 0;
           kolejki.forEach(function (k) {
             var ile;
             if (dniMat <= 0) ile = i === 0 ? Math.min(2, k.nie.length) : 0; // zaległości po terminie: po trochu
@@ -8171,6 +8869,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
             }
           }
         }
+        // ćwiczenia z tematów tego dnia wracają potem w powtórkach (plan.gramPowtorki): w symulacji kolejnych dni
+        bloki.forEach(function (b) { if (b.typ === "gram" && !b.zrobione) cwiczeniaTematu(b.id, t); });
         if (up.dniProbnych.indexOf(doE) >= 0) {
           bloki.push({ typ: "probne", id: "probne", tytul: "Próbne kolokwium (na czas)", min: limitProbnego, zrobione: i === 0 && probneDzis ? teraz : null });
         }
@@ -8180,7 +8880,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
         minuty: bloki.reduce(function (a, b) { return a + (b.min || 0); }, 0)
       });
     }
-    return { egzamin: E, dni: dni, koniecMaterialu: up.koniecMaterialu, dniProbnych: up.dniProbnych.slice(), lekkoDo: isNaN(up.lekkoDo) ? null : up.lekkoDo };
+    return { egzamin: E, dni: dni, koniecMaterialu: up.koniecMaterialu, dniProbnych: up.dniProbnych.slice(), lekkoDo: isNaN(up.lekkoDo) ? null : up.lekkoDo,
+      harmonogram: Object.keys(harm.material).length + Object.keys(harm.filmy).length + Object.keys(harm.elementy).length > 0,
+      rozklad: opcje.harm ? null : harm };
   };
 
   // Średnio minut dziennie w planie (dni przed kolokwium) przy zmienionych ustawieniach planu: do porównań w Ustawieniach.
@@ -8193,9 +8895,19 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return Math.round(dni.reduce(function (a, d) { return a + d.minuty; }, 0) / dni.length);
   };
 
-  // Co jest w materiale, ale bez miejsca w planie dnia (do przypisu na ekranie Dziś i w Ustawieniach).
-  K.pozaPlanem = function (projekt) {
+  // Co jest w materiale, ale bez miejsca w planie dnia (do przypisu na ekranie Dziś): dodatek bez terminu.
+  // rozklad (K.rozklad, opcjonalnie): najpierw to, co z dni, które minęły, nie zmieściło się już do ostatniego stałego dnia.
+  K.pozaPlanem = function (projekt, rozklad) {
     var wynik = [];
+    if (rozklad) {
+      var no = Object.keys(rozklad.odlozone || {}).length;
+      if (no) wynik.push(U.liczba(no, "pozycja", "pozycje", "pozycji") + " z dni, które minęły (w „Więcej zadań”)");
+      var pom = Object.keys(rozklad.pominiete || {});
+      var nf = pom.filter(function (k) { return k.indexOf("film:") === 0 && !(rozklad.niedostepne || {})[k.slice(5)]; }).length;
+      if (nf) wynik.push(U.liczba(nf, "odcinek", "odcinki", "odcinków") + " z dni, które minęły (w Filmach)");
+      var nm = pom.filter(function (k) { return k.indexOf("film:") !== 0; }).length;
+      if (nm) wynik.push(U.liczba(nm, "temat", "tematy", "tematów") + " z dni, które minęły (w Materiałach)");
+    }
     var rp = K.rodzajePoza(projekt);
     var grupy = {};
     K.grupyZadan(projekt).forEach(function (g) { grupy[g.id] = g; });
@@ -8216,9 +8928,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
     if (gp.length) wynik.push(U.liczba(gp.length, "temat gramatyki spoza zakresu", "tematy gramatyki spoza zakresu", "tematów gramatyki spoza zakresu"));
     var reszta = 0;
     (m.gramatyka || []).filter(function (g) { return K.gramPoza(projekt).indexOf(g.id) < 0; }).forEach(function (g) {
-      reszta += DT.dane.zadania(projekt).filter(function (z) { return z.temat === g.id; }).length - K.gramWPlanie(projekt, g.id).length;
+      reszta += K.gramWiecej(projekt, g.id).length;
     });
-    if (reszta > 0) wynik.push("pozostałe ćwiczenia z gramatyki (" + reszta + ")");
+    if (reszta > 0) wynik.push("więcej zadań z gramatyki (" + reszta + ")");
     var pl = (projekt.ustawienia && projekt.ustawienia.plan) || {};
     // teksty spoza planu (bez tych odłożonych na próbne kolokwium: one mają miejsce w planie)
     var tp = Array.isArray(pl.tekstyPoza) ? pl.tekstyPoza : [], tpr = Array.isArray(pl.tekstyProbne) ? pl.tekstyProbne : [];
@@ -8289,7 +9001,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
     var zad = DT.dane.zadania(projekt);
     var sl = (projekt.symulacje || []).filter(function (s) { return s.tryb === "kolokwium"; });
     var bylo = {};
+    // zadania i słówka z poprzednich próbnych kolokwiów (s.ids, od 1.9.0): najpierw te, których jeszcze nie było
+    var uzyteId = {};
+    var rzadsze = function (lista) { return lista.slice().sort(function (a, b) { return (uzyteId[a.id] || 0) - (uzyteId[b.id] || 0); }); };
     sl.forEach(function (s) {
+      (Array.isArray(s.ids) ? s.ids : []).forEach(function (id) { if (typeof id === "string") uzyteId[id] = (uzyteId[id] || 0) + 1; });
       if (s.tekst) bylo[s.tekst] = (bylo[s.tekst] || 0) + 1;
       var ws = Array.isArray(s.wypowiedzi) ? s.wypowiedzi : (s.wypowiedz ? [s.wypowiedz] : []);
       ws.forEach(function (w) { if (w && w.id) bylo["wyp:" + w.id] = (bylo["wyp:" + w.id] || 0) + 1; });
@@ -8321,7 +9037,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     var lukiZad = zad.filter(function (z) { return z.rodzaj === "luka" && !z.temat; });
     var polecenia = {};
     lukiZad.forEach(function (z) { (polecenia[z.polecenie] = polecenia[z.polecenie] || []).push(z); });
-    var grupyPol = U.tasuj(Object.keys(polecenia), los).map(function (p) { return U.tasuj(polecenia[p], los); });
+    var grupyPol = U.tasuj(Object.keys(polecenia), los).map(function (p) { return rzadsze(U.tasuj(polecenia[p], los)); });
     var wybraneLuki = [];
     for (var r = 0; wybraneLuki.length < uklad.luki && grupyPol.some(function (g) { return g.length > r; }); r++) {
       grupyPol.forEach(function (g) { if (g[r] && wybraneLuki.length < uklad.luki) wybraneLuki.push(g[r].id); });
@@ -8332,27 +9048,28 @@ var DT = typeof DT !== "undefined" ? DT : {};
     wybraneLuki = wybraneLuki.map(function (id, i) { return { id: id, i: i, g: kolejnosc[DT.dane.zadanie(projekt, id).polecenie] }; })
       .sort(function (a, b) { return a.g - b.g || a.i - b.i; }).map(function (x) { return x.id; });
     if (wybraneLuki.length) czesci.push({ typ: "luki", tytul: tyt.luki, ids: wybraneLuki });
-    var zd = U.tasuj(zad.filter(function (z) { return z.rodzaj === "zdanie" && !z.temat; }), los).slice(0, uklad.zdania).map(function (z) { return z.id; });
-    var pisz = U.tasuj(zad.filter(function (z) { return z.rodzaj === "pisz" && !z.temat; }), los).slice(0, uklad.pisz).map(function (z) { return z.id; });
+    var zd = rzadsze(U.tasuj(zad.filter(function (z) { return z.rodzaj === "zdanie" && !z.temat; }), los)).slice(0, uklad.zdania).map(function (z) { return z.id; });
+    var pisz = rzadsze(U.tasuj(zad.filter(function (z) { return z.rodzaj === "pisz" && !z.temat; }), los)).slice(0, uklad.pisz).map(function (z) { return z.id; });
     if (zd.length || pisz.length) czesci.push({ typ: "zdania", tytul: tyt.zdania, ids: zd.concat(pisz) });
     // gramatyka: ćwiczenia z tematów w zakresie (luki i przekształcenia), na zmianę z różnych tematów
     if (uklad.gramatyka > 0) {
       var gPoza = K.gramPoza(projekt), wgTematu = {};
       zad.filter(function (z) { return z.temat && gPoza.indexOf(z.temat) < 0 && (z.rodzaj === "luka" || z.rodzaj === "przeksztalc"); })
         .forEach(function (z) { (wgTematu[z.temat] = wgTematu[z.temat] || []).push(z); });
-      var tematy = U.tasuj(Object.keys(wgTematu), los).map(function (t) { return U.tasuj(wgTematu[t], los); });
+      var tematy = U.tasuj(Object.keys(wgTematu), los).map(function (t) { return rzadsze(U.tasuj(wgTematu[t], los)); });
       var gr = [];
       for (var r2 = 0; gr.length < uklad.gramatyka && tematy.some(function (g) { return g.length > r2; }); r2++) {
         tematy.forEach(function (g) { if (g[r2] && gr.length < uklad.gramatyka) gr.push(g[r2].id); });
       }
-      if (gr.length) czesci.push({ typ: "luki", tytul: tyt.gramatyka, ids: gr });
+      // osobny klucz „gramatyka” w kolejności części (uklad.kolejnosc), choć na ekranie to też luki
+      if (gr.length) czesci.push({ typ: "luki", klucz: "gramatyka", tytul: tyt.gramatyka, ids: gr });
     }
-    var tl = U.tasuj(zad.filter(function (z) { return z.rodzaj === "tlumaczenie" && !z.temat; }), los).slice(0, uklad.tlumaczenia).map(function (z) { return z.id; });
+    var tl = rzadsze(U.tasuj(zad.filter(function (z) { return z.rodzaj === "tlumaczenie" && !z.temat; }), los)).slice(0, uklad.tlumaczenia).map(function (z) { return z.id; });
     if (tl.length) czesci.push({ typ: "tlumaczenia", tytul: tyt.tlumaczenia, ids: tl });
     // słówka: wpisujesz po angielsku (po niemiecku) z polskiego; karty z zakresu planu, mniej więcej połowa z tych,
     // w których był błąd, reszta z poznanych (nowe tylko wtedy, gdy poznanych brakuje)
     if (uklad.slowka > 0) {
-      var karty = U.tasuj(DT.dane.kartyWZakresie(projekt, (projekt.szablon && projekt.szablon.podgrupy) || []), los);
+      var karty = rzadsze(U.tasuj(DT.dane.kartyWZakresie(projekt, (projekt.szablon && projekt.szablon.podgrupy) || []), los));
       var bledne = karty.filter(function (k) { return zBledem(projekt, k.id); });
       var znane = karty.filter(function (k) { return !zBledem(projekt, k.id) && zaczete(projekt, k.id); });
       var nowe = karty.filter(function (k) { return !zaczete(projekt, k.id) && !zBledem(projekt, k.id); });
@@ -8386,7 +9103,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     // kolejność części z układu (np. „wykres, tlumaczenia, slowka, email”, jak na kartce); bez niej jak wyżej
     var kol = K.lista(uklad.kolejnosc);
     if (kol.length) {
-      var miejsce = function (c, i) { var k = kol.indexOf(c.rodzaj || c.typ); return (k < 0 ? kol.length : k) * 100 + i; };
+      var miejsce = function (c, i) { var k = kol.indexOf(c.klucz || c.rodzaj || c.typ); return (k < 0 ? kol.length : k) * 100 + i; };
       czesci = czesci.map(function (c, i) { return { c: c, m: miejsce(c, i) }; }).sort(function (a, b) { return a.m - b.m; }).map(function (x) { return x.c; });
     }
     // numery części w kolejności (1. Hören, 2. Lückentext …)
@@ -8471,6 +9188,251 @@ var DT = typeof DT !== "undefined" ? DT : {};
   };
 
   DT.motywy = M;
+})(DT);
+
+/* ---- 49-paczka.js ---- */
+/* Poliglota: jeden plik dla znajomych „.poliglota” (od 1.9.0, logika bez DOM).
+   Plik: 32 bajty ASCII („PoliglotaPaczka-01\n”, długość nagłówka: 12 cyfr, „\n”), nagłówek JSON (UTF-8)
+   i filmy MP4 jeden za drugim, bez przeróbek i bez base64. Nagłówek: {format: "poliglota-paczka", wersja: 1, nazwa,
+   zapisano, dane (plik startowy jak kopia postępu: materiały bez niczyjego postępu), filmy: [{id, tytul, czas, rozmiar,
+   sha256, offset (od końca nagłówka)}]}. Plik ma kilkaset MB: aplikacja czyta tylko początek, nagłówek i po kolei
+   części filmów (Blob.slice), nigdy całości naraz. Każdy film zapisuje się osobno (F.importuj, części po 4 MiB),
+   a suma SHA-256 liczy się w trakcie zapisu: film z inną sumą nie zostaje zapisany. Ponowne wczytanie dokłada tylko
+   brakujące filmy. Filmy nigdy nie trafiają do kopii postępu ani do synchronizacji. */
+(function (DT) {
+  "use strict";
+
+  var F = DT.filmy;
+  var P = {};
+
+  P.FORMAT = "poliglota-paczka";
+  P.WERSJA = 1;
+  P.MAGIA = "PoliglotaPaczka-01\n";        // 19 bajtów
+  P.PREFIKS = 32;                           // magia, 12 cyfr długości nagłówka i „\n”
+  P.MAX_NAGLOWEK = 32 * 1024 * 1024;        // nagłówek z materiałami (bez filmów)
+  P.ROZSZERZENIE = ".poliglota";
+
+  function obiekt(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  function bajty(x) {
+    if (x instanceof Uint8Array) return x;
+    if (x instanceof ArrayBuffer) return new Uint8Array(x);
+    if (x && x.buffer instanceof ArrayBuffer) return new Uint8Array(x.buffer, x.byteOffset || 0, x.byteLength || 0);
+    return new Uint8Array(0);
+  }
+  function calkowita(x) { return typeof x === "number" && isFinite(x) && x >= 0 && Math.floor(x) === x; }
+
+  // Początek pliku (co najmniej 32 bajty): długość nagłówka albo null, gdy to nie jest paczka Poligloty.
+  P.czyPaczka = function (poczatek) {
+    var b = bajty(poczatek);
+    if (b.length < P.PREFIKS) return false;
+    for (var i = 0; i < P.MAGIA.length; i++) if (b[i] !== P.MAGIA.charCodeAt(i)) return false;
+    return true;
+  };
+  P.dlugoscNaglowka = function (poczatek) {
+    var b = bajty(poczatek);
+    if (!P.czyPaczka(b) || b[P.PREFIKS - 1] !== 10) return null;
+    var n = 0;
+    for (var i = P.MAGIA.length; i < P.PREFIKS - 1; i++) {
+      if (b[i] < 48 || b[i] > 57) return null;
+      n = n * 10 + (b[i] - 48);
+    }
+    return n > 1 && n <= P.MAX_NAGLOWEK ? n : null;
+  };
+  // Pierwsze 32 bajty pliku z nagłówkiem o długości n (do budowania paczek i testów).
+  P.prefiks = function (n) {
+    var s = String(n);
+    while (s.length < 12) s = "0" + s;
+    var t = P.MAGIA + s + "\n", b = new Uint8Array(P.PREFIKS);
+    for (var i = 0; i < P.PREFIKS; i++) b[i] = t.charCodeAt(i);
+    return b;
+  };
+
+  // Ścisłe sprawdzenie nagłówka. rozmiar: rozmiar całego pliku, dlugosc: długość nagłówka.
+  // Wynik: {ok: true, naglowek: {nazwa, zapisano, dane, filmy, poczatek (pierwszy bajt filmów)}} albo {ok: false, powod, nowszy}.
+  P.sprawdzNaglowek = function (o, rozmiar, dlugosc) {
+    var zle = function (powod) { return { ok: false, powod: powod, nowszy: false }; };
+    if (!obiekt(o) || o.format !== P.FORMAT) return zle("to nie jest plik Poligloty z filmami");
+    if (o.wersja !== P.WERSJA) {
+      return typeof o.wersja === "number" && o.wersja > P.WERSJA ? { ok: false, powod: "plik z nowszej wersji Poligloty", nowszy: true } : zle("wersja pliku");
+    }
+    if (!obiekt(o.dane)) return zle("brak materiałów");
+    if (!Array.isArray(o.filmy) || o.filmy.length > 200) return zle("lista filmów");
+    var poczatek = P.PREFIKS + dlugosc, koniec = 0, ids = {}, filmy = [];
+    for (var i = 0; i < o.filmy.length; i++) {
+      var f = o.filmy[i];
+      if (!obiekt(f) || typeof f.id !== "string" || !F.ID.test(f.id) || ids[f.id]) return zle("film " + (i + 1) + " (identyfikator)");
+      if (!calkowita(f.rozmiar) || f.rozmiar < 8 || !calkowita(f.offset)) return zle("film " + (i + 1) + " (rozmiar)");
+      if (typeof f.sha256 !== "string" || !/^[0-9a-f]{64}$/.test(f.sha256)) return zle("film " + (i + 1) + " (suma kontrolna)");
+      // filmy po kolei, bez przerw i bez nakładania
+      if (f.offset !== koniec) return zle("film " + (i + 1) + " (położenie w pliku)");
+      koniec = f.offset + f.rozmiar;
+      ids[f.id] = true;
+      filmy.push({ id: f.id, tytul: typeof f.tytul === "string" ? f.tytul.slice(0, 120) : f.id, czas: typeof f.czas === "number" && f.czas > 0 ? f.czas : 0,
+        rozmiar: f.rozmiar, sha256: f.sha256, offset: f.offset });
+    }
+    if (poczatek + koniec !== rozmiar) return zle(poczatek + koniec > rozmiar ? "plik jest niepełny (przerwane kopiowanie?)" : "plik ma nadmiarowe bajty");
+    return { ok: true, naglowek: { nazwa: typeof o.nazwa === "string" ? o.nazwa.slice(0, 120) : "", zapisano: o.zapisano || 0, dane: o.dane, filmy: filmy, poczatek: poczatek } };
+  };
+
+  // Odczyt nagłówka. zrodlo: {rozmiar, czytaj(od, do) → Promise<bajty>}. Wynik: null (zwykły plik, nie paczka),
+  // {ok: true, naglowek, daneTekst} albo {ok: false, powod}.
+  P.czytajNaglowek = function (zrodlo) {
+    if (!(zrodlo.rozmiar >= P.PREFIKS)) return Promise.resolve(null);
+    return Promise.resolve(zrodlo.czytaj(0, P.PREFIKS)).then(function (pocz) {
+      if (!P.czyPaczka(pocz)) return null;
+      var n = P.dlugoscNaglowka(pocz);
+      if (n === null || P.PREFIKS + n > zrodlo.rozmiar) return { ok: false, powod: "plik jest uszkodzony albo niepełny (nagłówek)" };
+      return Promise.resolve(zrodlo.czytaj(P.PREFIKS, P.PREFIKS + n)).then(function (b) {
+        var tekst = F.utf8(b), o;
+        if (tekst === null) return { ok: false, powod: "plik jest uszkodzony (nagłówek)" };
+        try { o = JSON.parse(tekst); } catch (e) { return { ok: false, powod: "plik jest uszkodzony (nagłówek)" }; }
+        var w = P.sprawdzNaglowek(o, zrodlo.rozmiar, n);
+        if (!w.ok) return w;
+        return { ok: true, naglowek: w.naglowek, daneTekst: JSON.stringify(w.naglowek.dane) };
+      });
+    });
+  };
+
+  // ---------- SHA-256 (przyrostowo, części po kolei) ----------
+  var K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
+    0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+    0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70,
+    0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a,
+    0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+
+  function blok(h, w, b, o) {
+    var i, x, y;
+    for (i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24) | (b[o + 4 * i + 1] << 16) | (b[o + 4 * i + 2] << 8) | b[o + 4 * i + 3];
+    for (i = 16; i < 64; i++) {
+      x = w[i - 15]; y = w[i - 2];
+      w[i] = (w[i - 16] + (((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3)) + w[i - 7] +
+        (((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10))) | 0;
+    }
+    var a = h[0], bb = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7], t1, t2;
+    for (i = 0; i < 64; i++) {
+      t1 = (hh + (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      t2 = ((((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+      hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    h[0] = (h[0] + a) | 0; h[1] = (h[1] + bb) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+    h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+  }
+
+  P.Sha256 = function () {
+    this.h = new Int32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+    this.w = new Int32Array(64);
+    this.buf = new Uint8Array(64);
+    this.n = 0;
+    this.dl = 0;
+  };
+  P.Sha256.prototype.dodaj = function (dane) {
+    var b = bajty(dane), i = 0, n = b.length;
+    this.dl += n;
+    if (this.n) {
+      while (this.n < 64 && i < n) this.buf[this.n++] = b[i++];
+      if (this.n < 64) return this;
+      blok(this.h, this.w, this.buf, 0);
+      this.n = 0;
+    }
+    for (; i + 64 <= n; i += 64) blok(this.h, this.w, b, i);
+    while (i < n) this.buf[this.n++] = b[i++];
+    return this;
+  };
+  P.Sha256.prototype.hex = function () {
+    var dl = this.dl, kon = new Uint8Array(this.n < 56 ? 64 - this.n : 128 - this.n);
+    kon[0] = 0x80;
+    var hi = Math.floor(dl / 0x20000000), lo = (dl % 0x20000000) * 8, m = kon.length;
+    kon[m - 8] = (hi >>> 24) & 255; kon[m - 7] = (hi >>> 16) & 255; kon[m - 6] = (hi >>> 8) & 255; kon[m - 5] = hi & 255;
+    kon[m - 4] = (lo >>> 24) & 255; kon[m - 3] = (lo >>> 16) & 255; kon[m - 2] = (lo >>> 8) & 255; kon[m - 1] = lo & 255;
+    this.dodaj(kon);
+    var s = "";
+    for (var i = 0; i < 8; i++) s += ("0000000" + (this.h[i] >>> 0).toString(16)).slice(-8);
+    return s;
+  };
+  P.sha256 = function (dane) { return new P.Sha256().dodaj(dane).hex(); };
+
+  // ---------- filmy z paczki ----------
+  // Które filmy trzeba zapisać: brakujące na urządzeniu. obecne: rekordy filmów w pamięci przeglądarki,
+  // wbudowane: {id: true} (filmy obok programu na Macu, bez kopii w pamięci przeglądarki).
+  // Ten sam id z tym samym rozmiarem i sumą (albo bez sumy w starszym rekordzie) już jest: pomijany.
+  P.doWgrania = function (naglowek, obecne, wbudowane) {
+    var wg = {};
+    (obecne || []).forEach(function (r) { if (r && r.id) wg[r.id] = r; });
+    return naglowek.filmy.filter(function (f) {
+      if (wbudowane && wbudowane[f.id]) return false;
+      var r = wg[f.id];
+      return !(r && r.rozmiar === f.rozmiar && (!r.sha256 || r.sha256 === f.sha256));
+    });
+  };
+
+  function blad(nazwa, tekst) { var e = new Error(tekst); e.name = nazwa; return e; }
+  P.brakMiejsca = function (e) { return !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || /quota/i.test(e.message || "")); };
+
+  // Zapis filmów z paczki po kolei. zrodlo: {rozmiar, czytaj(od, do)} całego pliku; lista: filmy do zapisania
+  // (P.doWgrania); baza: jak w F.importuj. opcje: {teraz, postep(nrFilmu, filmow, czescProcent, film), przerwij(),
+  // klucz(id) → klucz części, start(rekord), koniec(rekord)}. Film z inną sumą albo bez poprawnego opisu: pomijany
+  // (uszkodzone). Brak miejsca albo przerwanie: koniec zapisu (to, co zapisane, zostaje).
+  // Wynik: {zapisane: [rekordy], uszkodzone: [id], pominiete: [id niezapisanych przez brak miejsca albo przerwanie], blad}.
+  P.wgrajFilmy = function (zrodlo, naglowek, lista, baza, opcje) {
+    opcje = opcje || {};
+    var w = { zapisane: [], uszkodzone: [], pominiete: [], blad: null };
+    function zFilmu(f) {
+      var od0 = naglowek.poczatek + f.offset;
+      return { rozmiar: f.rozmiar, czytaj: function (od, dokad) { return zrodlo.czytaj(od0 + od, od0 + dokad); } };
+    }
+    function krok(i) {
+      if (i >= lista.length) return w;
+      var f = lista[i], zf = zFilmu(f);
+      if (opcje.postep) opcje.postep(i, lista.length, 0, f);
+      return Promise.resolve(F.szukajOpisu(zf)).then(function (sz) {
+        var sp = sz && sz.mp4 && sz.dane !== undefined ? F.sprawdzOpis(sz.dane) : null;
+        if (!sp || !sp.ok || sp.opis.id !== f.id) { w.uszkodzone.push(f.id); return krok(i + 1); }
+        var teraz = opcje.teraz || Date.now();
+        var rekord = F.rekord({ opis: sp.opis, nazwaPliku: f.id + ".mp4", rozmiar: f.rozmiar, klucz: (opcje.klucz || function (id) { return F.nowyKlucz(id, teraz); })(f.id), teraz: teraz });
+        rekord.sha256 = f.sha256;
+        rekord.zPaczki = true;
+        var suma = new P.Sha256();
+        var zSuma = { rozmiar: f.rozmiar, czytaj: function (od, dokad) {
+          return Promise.resolve(zf.czytaj(od, dokad)).then(function (d) { suma.dodaj(d); return d; });
+        } };
+        // rekord filmu dopiero po zgodnej sumie (inaczej F.importuj usuwa zapisane części)
+        var bazaZSuma = {
+          film: baza.film, zapiszCzesc: baza.zapiszCzesc, usunCzesci: baza.usunCzesci,
+          zapiszFilm: function (r) {
+            if (suma.hex() !== f.sha256) throw blad("Uszkodzony", "Film „" + f.id + "” w pliku jest uszkodzony.");
+            return baza.zapiszFilm(r);
+          }
+        };
+        if (opcje.start) opcje.start(rekord);
+        return F.importuj(zSuma, rekord, bazaZSuma, {
+          postep: function (n, z) { if (opcje.postep) opcje.postep(i, lista.length, 100 * n / z, f); },
+          przerwij: opcje.przerwij
+        }).then(function () {
+          if (opcje.koniec) opcje.koniec(rekord);
+          w.zapisane.push(rekord);
+          return krok(i + 1);
+        }, function (e) {
+          if (opcje.koniec) opcje.koniec(rekord);
+          if (e && e.name === "Uszkodzony") { w.uszkodzone.push(f.id); return krok(i + 1); }
+          w.blad = e || blad("Blad", "Nie udało się zapisać filmu.");
+          for (var j = i; j < lista.length; j++) w.pominiete.push(lista[j].id);
+          return w;
+        });
+      });
+    }
+    return Promise.resolve().then(function () { return krok(0); });
+  };
+
+  // Rozmiar w MB do komunikatów („ok. 560 MB”, „1,2 GB”).
+  P.mb = function (bajtow) {
+    var m = bajtow / 1048576;
+    if (m < 1) return "mniej niż 1 MB";
+    if (m >= 1024) return String(Math.round(m / 102.4) / 10).replace(".", ",") + " GB";
+    return Math.round(m) + " MB";
+  };
+
+  DT.paczka = P;
 })(DT);
 
 /* ---- 49-trofea.js ---- */
@@ -8629,7 +9591,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
       ocen: function (stan) {
         var f = obiekt(stan.filmy) ? stan.filmy : {};
         var konce = Object.keys(f).map(function (id) { return obiekt(f[id]) ? f[id].koniec : null; }).filter(chwila);
-        return { dotyczy: true, spelnione: konce.length > 0, kiedy: najwczesniej(konce), n: konce.length ? 1 : 0, z: 1, tekst: "w Filmach (L)" };
+        return { dotyczy: true, spelnione: konce.length > 0, kiedy: najwczesniej(konce), n: konce.length ? 1 : 0, z: 1, tekst: "w Filmach" };
       }
     },
     {
@@ -9293,6 +10255,38 @@ var DT = typeof DT !== "undefined" ? DT : {};
       inp.click();
     });
   };
+  // Sam plik (File), bez czytania: duże pliki (np. „.poliglota” z filmami) czyta się potem po kawałku.
+  UI.wybierzPlikSurowy = function (akceptuj) {
+    return new Promise((rozwiaz) => {
+      const inp = h("input", { type: "file", accept: UI.dotyk() ? "" : (akceptuj || ""),
+        style: { position: "fixed", left: "-1000px", top: "0", width: "1px", height: "1px", opacity: "0" } });
+      inp.addEventListener("change", () => {
+        const f = inp.files && inp.files[0];
+        inp.remove();
+        rozwiaz(f || null);
+      });
+      document.body.appendChild(inp);
+      inp.click();
+    });
+  };
+  // Kawałek pliku (Blob.slice) jako ArrayBuffer.
+  UI.czytajBajty = function (b) {
+    if (b.arrayBuffer) return b.arrayBuffer();
+    return new Promise((ok, blad) => {
+      const r = new FileReader();
+      r.onload = () => ok(r.result);
+      r.onerror = () => blad(r.error || new Error("Nie udało się odczytać pliku."));
+      r.readAsArrayBuffer(b);
+    });
+  };
+  UI.czytajTekst = function (plik) {
+    return new Promise((rozwiaz) => {
+      const r = new FileReader();
+      r.onload = () => rozwiaz(String(r.result));
+      r.onerror = () => rozwiaz(null);
+      r.readAsText(plik, "utf-8");
+    });
+  };
 
   // ---------- dotyk (telefon, tablet) ----------
   // Urządzenie dotykowe bez myszy. window.DT_DOTYK = true/false wymusza tryb (podgląd i testy na Macu).
@@ -9517,7 +10511,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
 /* ---- 52-uklad.js ---- */
 /* Poliglota: układ okna i router (#/ekran).
    Lewy pasek (1.7.0): logo, przełącznik projektu (lista projektów według języka), menu w grupach NAUKA, SPRAWDŹ SIĘ
-   i TWOJE ze skrótami klawiszy. U góry ekranu okruszki „Projekt / Ekran” i chipy: seria, ziarenka, cel dnia.
+   i TWOJE (od 1.8.1 bez skrótów literowych). U góry ekranu okruszki „Projekt / Ekran” i chipy: seria, ziarenka, cel dnia.
    Kopia postępu jest w Ustawieniach (karta „Kopia postępu”), nie w menu.
    Na wąskim ekranie (telefon): dolny pasek (Dziś, Fiszki, Kolokwium albo Słówka, Gry, Więcej), a lewy pasek to szuflada „Więcej”. */
 (function (DT) {
@@ -9534,18 +10528,18 @@ var DT = typeof DT !== "undefined" ? DT : {};
   ];
 
   L.ZAKLADKI = [
-    { id: "dzis", tytul: "Dziś", ikona: "m-dzis", klawisz: "d", grupa: "nauka" },
-    { id: "slowka", tytul: "Słówka", ikona: "m-slowka", klawisz: "w", grupa: "nauka", tylkoSlowka: true },
-    { id: "fiszki", tytul: "Fiszki", ikona: "m-fiszki", klawisz: "f", grupa: "nauka" },
-    { id: "pisanie", tytul: "Pisanie", ikona: "m-zadania", klawisz: "p", grupa: "nauka" },
-    { id: "materialy", tytul: "Materiały", ikona: "m-materialy", klawisz: "m", grupa: "nauka", tylkoKolokwium: true },
+    { id: "dzis", tytul: "Dziś", ikona: "m-dzis", grupa: "nauka" },
+    { id: "slowka", tytul: "Słówka", ikona: "m-slowka", grupa: "nauka", tylkoSlowka: true },
+    { id: "fiszki", tytul: "Fiszki", ikona: "m-fiszki", grupa: "nauka" },
+    { id: "pisanie", tytul: "Pisanie", ikona: "m-zadania", grupa: "nauka" },
+    { id: "materialy", tytul: "Materiały", ikona: "m-materialy", grupa: "nauka", tylkoKolokwium: true },
     // filmy są wspólne dla wszystkich projektów (zapisane w przeglądarce na tym urządzeniu), działają też bez projektu
-    { id: "filmy", tytul: "Filmy", ikona: "m-filmy", klawisz: "l", grupa: "nauka" },
-    { id: "symulator", tytul: "Symulator", ikona: "m-kolokwium", klawisz: "s", grupa: "sprawdz" },
-    { id: "gry", tytul: "Gry", ikona: "m-gry", klawisz: "g", grupa: "sprawdz" },
-    { id: "postepy", tytul: "Postępy", ikona: "m-postepy", klawisz: "t", grupa: "twoje" },
-    { id: "karty", tytul: "Karty", ikona: "m-karty", klawisz: "k", grupa: "twoje" },
-    { id: "ustawienia", tytul: "Ustawienia", ikona: "m-ustawienia", klawisz: "u", grupa: "twoje" }
+    { id: "filmy", tytul: "Filmy", ikona: "m-filmy", grupa: "nauka" },
+    { id: "symulator", tytul: "Symulator", ikona: "m-kolokwium", grupa: "sprawdz" },
+    { id: "gry", tytul: "Gry", ikona: "m-gry", grupa: "sprawdz" },
+    { id: "postepy", tytul: "Postępy", ikona: "m-postepy", grupa: "twoje" },
+    { id: "karty", tytul: "Karty", ikona: "m-karty", grupa: "twoje" },
+    { id: "ustawienia", tytul: "Ustawienia", ikona: "m-ustawienia", grupa: "twoje" }
   ];
 
   // Nazwa zakładki w projekcie: przy słówkach „Pisanie” to „Zadania”, przy kolokwium „Symulator” to „Kolokwium”.
@@ -9701,11 +10695,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
           const akt = aktywnaZakladka(ekran, z);
           const nowe = z.id === "postepy" && !g.postepyOtwarte;
           return h("a.menu-poz" + (akt ? ".aktywna" : "") + (dolne.indexOf(z.id) >= 0 ? ".na-dole" : ""), {
-            href: "#/" + z.id, "aria-current": akt ? "page" : null, onclick: () => L.zamknijMenu(),
-            "aria-keyshortcuts": z.klawisz.toUpperCase()
+            href: "#/" + z.id, "aria-current": akt ? "page" : null, onclick: () => L.zamknijMenu()
           }, ikona(z.ikona), h("span.menu-nazwa", L.tytulZakladki(z, biezacy)),
-          nowe ? h("span.znaczek-nowe", "NOWE") : null,
-          h("kbd.menu-kbd", { "aria-hidden": "true" }, z.klawisz.toUpperCase()));
+          nowe ? h("span.znaczek-nowe", "NOWE") : null);
         }));
     })));
   };
@@ -9805,6 +10797,10 @@ var DT = typeof DT !== "undefined" ? DT : {};
     document.title = (def.tytul ? def.tytul + " · " : "") + "Poliglota";
   };
 
+  // Klawiatura w całej aplikacji: Esc zamyka listę projektów i menu, resztę (Enter, Spacja, 1–4, strzałki, Esc w sesji,
+  // F w filmie) obsługuje bieżący ekran. Od 1.8.1 litery nie przełączają zakładek (bez skrótów D W F P M L S G T K U):
+  // zakładkę wybierasz myszką albo Tab i Enter, więc Enter i Spacja na pozycji menu, przełączniku projektu czy dolnym
+  // pasku działają jak zwykłe naciśnięcie (a nie jak „Zacznij” ekranu „Dziś” albo teleturniej w „Grach”).
   L.klawisz = function (e) {
     if (e.key === "Escape") {
       const lista = document.getElementById("lista-projektow");
@@ -9812,11 +10808,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
       if (document.body.classList.contains("menu-otwarte")) { L.zamknijMenu(); return; }
     }
     if (document.querySelector(".okno-tlo")) return;
-    if (L.biezacy && L.biezacy.klawisz && L.biezacy.klawisz(e) === true) return;
-    if (DT.ui.wPolu(e) || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.target && e.target.closest && e.target.closest(".lista-projektow")) return;
-    const z = L.zakladki(DT.app.projekt()).find((x) => x.klawisz === e.key.toLowerCase());
-    if (z) { e.preventDefault(); L.idz(z.id); }
+    const cel = e.target;
+    if ((e.key === "Enter" || e.key === " ") && cel && cel.closest && cel.closest("#pasek, #dolny-pasek") && cel.closest("a[href], button")) return;
+    if (L.biezacy && L.biezacy.klawisz) L.biezacy.klawisz(e);
   };
 
   DT.uklad = L;
@@ -11187,6 +12181,15 @@ var DT = typeof DT !== "undefined" ? DT : {};
       z.kluczowe && z.kluczowe.length ? h("div.kluczowe", h("small", "Ważne zwroty: "), z.kluczowe.join(" · ")) : null);
   };
 
+  // Wyjaśnienie zadania (od 1.9.0, pole wyjasnienie: po polsku, **pogrubienie**): na rewersie fiszki, po sprawdzeniu
+  // i w wyniku próbnego kolokwium. Bez wyjaśnienia: null.
+  KZ.wyjasnienie = function (z) {
+    const t = z && typeof z.wyjasnienie === "string" ? z.wyjasnienie.trim() : "";
+    if (!t) return null;
+    return h("div.zadanie-wyjasnienie", h("span.zadanie-wyjasnienie-etyk", "Dlaczego tak?"),
+      h("span", t.split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? h("strong", x) : x))));
+  };
+
   KZ.etykieta = (z) => (KO.RODZAJE[z.rodzaj] || {}).krotko || "Zadanie";
 
   // Karta do nauki: awers = zadanie, rewers = rozwiązanie. Spacja odwraca, 1–4 oceniają (jak fiszka słówka).
@@ -11206,6 +12209,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
         h("div.zadanie-polecenie", z.polecenie),
         z.rodzaj === "luka" ? null : KZ.tresc(z, { tryb: "bilduj" }),
         KZ.rozwiazanie(z),
+        KZ.wyjasnienie(z),
         h("small.zrodlo-info", "Źródło: " + (KZ.ZRODLA[z.zrodlo] || z.zrodlo))));
     const oceny = h("div.oceny", { hidden: true }, [1, 2, 3, 4].map((g) => {
       const po = DT.srs.ocen(st, g, teraz, usrs);
@@ -11374,8 +12378,14 @@ var DT = typeof DT !== "undefined" ? DT : {};
       if (wyn && wyn.drobny) akcjeDodatkowe.querySelector(".samoocena p").appendChild(h("small", " (różnica jest niewielka)"));
     }
 
+    // po sprawdzeniu: wyjaśnienie zadania pod wynikiem (gdy jest)
     function sprawdz() {
       if (sprawdzone) return;
+      sprawdzTresc();
+      const wyj = sprawdzone ? KZ.wyjasnienie(z) : null;
+      if (wyj) wynikEl.appendChild(wyj);
+    }
+    function sprawdzTresc() {
       if (z.rodzaj === "zdanie" && tryb === "uloz" && !ulozone.length) { DT.ui.toast("Ułóż zdanie z wyrazów.", "blad"); return; }
       sprawdzone = true;
       if (pomoc && pomoc.isConnected) pomoc.remove();
@@ -11964,6 +12974,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     if (b.typ === "wyp") return ["Wypowiedź", b.tytul];
     if (b.typ === "probne") return ["Próbne kolokwium", "wszystkie części, na czas"];
     if (b.typ === "rano") return ["Rano", "rozgrzewka: najsłabsze słówka i zadania"];
+    if (b.typ === "film") return ["Odcinek", b.tytul];
     return ["Nauka", b.tytul];
   }
 
@@ -12031,11 +13042,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
         h("span.sciezka-info", "ok. " + sc.minuty + " min · zrobione " + sc.zrobione + " z " + sc.przystanki.length)),
       h("ol.sciezka-lista", sc.przystanki.map((p, i) => {
         const teraz = i === sc.teraz;
-        const klasa = p.zrobiony ? ".zrobiony" : teraz ? ".teraz" : "";
+        const klasa = p.zrobiony ? ".zrobiony" : teraz ? ".teraz" : p.czeka ? ".czeka" : "";
         const tresc = [
           h("span.przystanek-gora",
             h("span.przystanek-znak", { "aria-hidden": "true" }, p.zrobiony ? "✓" : String(i + 1)),
-            h("span.przystanek-etyk", p.zrobiony ? "zrobione" : teraz ? "teraz" : "")),
+            h("span.przystanek-etyk", p.zrobiony ? "zrobione" : teraz ? "teraz" : p.czeka ? "w przygotowaniu" : "")),
           h("strong.przystanek-nazwa", p.nazwa),
           p.opis ? h("span.przystanek-opis", p.opis) : null,
           p.min ? h("span.przystanek-min", ikona("zegar"), "ok. " + p.min + " min") : null];
@@ -12192,6 +13203,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
       const kartkowka = DT.dane.kartkowka(projekt);
       const sc = P.sciezka(projekt, teraz);
       const q = sc.q, min = sc.min, planKol = sc.plan;
+      // bez terminu: dodatki spoza planu i to, co z dni, które minęły, nie zmieściło się już w planie
+      const poza = planKol ? DT.kolokwium.pozaPlanem(projekt, planKol.rozklad) : [];
+      const limitZaleglych = planKol && planKol.rozklad && typeof planKol.rozklad.limit === "number" ? planKol.rozklad.limit : null;
       const dzisMin = minutyDnia(projekt, U.kluczDnia(teraz));
       const trwa = DT.trening.aktywny && DT.trening.aktywny.projektId === projekt.id && DT.trening.aktywny.ekran === "dzis" && !DT.trening.aktywny.koniec;
       const slowka = DT.dane.czySlowka(projekt);
@@ -12227,11 +13241,12 @@ var DT = typeof DT !== "undefined" ? DT : {};
             h("span.dzien-bloki", d.bloki.map((b) => { const [r, t] = opisBloku(b); return h("span.blok-chip" + (b.zrobione ? ".zrobiony" : "") + ".blok-" + b.typ, b.typ === "nauka" ? "słówka i zadania" : r + ": " + t); })),
             h("small.dzien-plan", "plan: ok. " + d.minuty + " min" + (d.dzis && dzisMin ? " · zrobione " + dzisMin : ""))))),
           h("small.przypis", (planKol.lekkoDo ? "Do " + DT.ui.data(planKol.lekkoDo) + " lżejszy plan (priorytet ma inne kolokwium). " : "") +
-            "Nowe słówka i zadania rozkładam do " + DT.ui.data(U.zLokalnej(projekt.ustawienia.plan.noweDo)) + ", materiał (teksty, wypowiedzi" + ((DT.dane.material(projekt).gramatyka || []).length ? ", gramatyka" : "") + ") do " +
+            (planKol.harmonogram ? "Odcinki, tematy i część słówek i zadań mają stałe dni (dzień z odcinkiem zaczyna się od niego); gdy dzień minie, to, co zostało, przechodzi na kolejne dni (najwyżej jeden zaległy odcinek dziennie), a zaległe powtórki z poprzedniego kolokwium rozkładam na pierwsze dni." +
+              (limitZaleglych ? " Zaległości rozkładam do ok. " + limitZaleglych + " min dziennie." : "") + " Pozostałe nowe" : "Nowe") + " słówka i zadania rozkładam do " + DT.ui.data(U.zLokalnej(projekt.ustawienia.plan.noweDo)) + ", materiał (teksty, wypowiedzi" + ((DT.dane.material(projekt).gramatyka || []).length ? ", gramatyka" : "") + ") do " +
             DT.ui.data(planKol.egzamin - planKol.koniecMaterialu * U.DZIEN) + ", a " +
             (planKol.dniProbnych.length > 1 ? "ostatnie dni to próbne kolokwia i powtórki." : "dzień przed kolokwium to próbne kolokwium i powtórki.") +
             " Plan dopasowuje się do tego, co już zrobiłeś." +
-            (DT.kolokwium.pozaPlanem(projekt).length ? " Bez miejsca w planie (są w Ćwiczeniach i Materiałach): " + DT.kolokwium.pozaPlanem(projekt).join(", ") + "; zakres planu zmienisz w Ustawieniach." : ""))) : null,
+            (poza.length ? " Dodatkowo, bez terminu (w Ćwiczeniach i Materiałach): " + poza.join(", ") + "; zakres planu zmienisz w Ustawieniach." : ""))) : null,
         !kol && kartkowka && kartkowka > teraz ? h("div.karta-panel",
           h("h2", "Tydzień do kartkówki"),
           h("ol.tydzien", szkic(projekt, teraz, kartkowka, min, q.nowe || 0).map((d) => h("li.dzien" + (d.dzis ? ".dzis" : "") + (d.przeszly ? ".przeszly" : ""),
@@ -12660,7 +13675,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
   function rysujGramatyke(kont, projekt, g) {
     const zad = zadaniaTematu(projekt, g.id);
     const wPlanie = KO.gramWPlanie(projekt, g.id);
-    const reszta = zad.filter((z) => wPlanie.indexOf(z) < 0);
+    const reszta = KO.gramWiecej(projekt, g.id);
     const poz = { typ: "gram", id: g.id };
     const zrobiona = KM.gramZrobiona(projekt, g);
     if (zrobiona && !KO.zrobione(projekt, poz)) { KO.oznacz(projekt, poz, zrobiona); DT.app.zmieniono(); }
@@ -12670,13 +13685,13 @@ var DT = typeof DT !== "undefined" ? DT : {};
     kont.appendChild(h("div.karta-panel",
       h("h2", P().cwiczenia + " (" + zad.length + ")"),
       h("p.przypis", reszta.length
-        ? "W planie dnia jest " + DT.u.liczba(wPlanie.length, "ćwiczenie", "ćwiczenia", "ćwiczeń") + " (po trochu z każdego rodzaju). Pozostałe " + reszta.length + " zrób, jeśli masz czas albo temat sprawia Ci trudność. Ćwiczenia sprawdzam ściśle, a te z błędem wracają w powtórkach (przycisk „Zacznij” na ekranie Dziś)."
+        ? "W planie dnia jest " + DT.u.liczba(wPlanie.length, "ćwiczenie", "ćwiczenia", "ćwiczeń") + " (po trochu z każdego rodzaju). „Więcej zadań” to dodatek bez terminu: nie musisz go robić, a plan na niego nie czeka. Przyda się, gdy temat sprawia Ci trudność. Ćwiczenia sprawdzam ściśle, a te z błędem wracają w powtórkach (przycisk „Zacznij” na ekranie Dziś)."
         : "Ćwiczenia sprawdzam ściśle. Te z błędem wracają w powtórkach (przycisk „Zacznij” na ekranie Dziś)."),
       h("div.przyciski",
         wPlanie.length ? h("button.przycisk.glowny.duzy", { type: "button", onclick: () => sesja(projekt, wPlanie.map((z) => z.id), "Gramatyka: " + g.tytul, { bezFiszek: true }) },
           reszta.length ? "Ćwicz (" + wPlanie.length + " z planu)" : "Ćwicz", ikona("strzalka")) : null,
-        reszta.length ? h("button.przycisk", { type: "button", onclick: () => sesja(projekt, reszta.map((z) => z.id), "Gramatyka: " + g.tytul + " (pozostałe)", { bezFiszek: true }) },
-          "Pozostałe ćwiczenia (" + reszta.length + ")") : null,
+        reszta.length ? h("button.przycisk", { type: "button", onclick: () => sesja(projekt, reszta.map((z) => z.id), "Więcej zadań: " + g.tytul, { bezFiszek: true }) },
+          "Więcej zadań (" + reszta.length + ")") : null,
         KO.zrobione(projekt, poz)
           ? h("button.przycisk", { type: "button", onclick: () => { KO.cofnij(projekt, poz); DT.app.zmieniono(); DT.uklad.pokaz(); } }, "Cofnij „przerobione”")
           : h("button.przycisk", { type: "button", onclick: () => { KO.oznacz(projekt, poz); DT.app.zmieniono(); DT.uklad.idz("materialy"); } }, ikona("ok"), "Przerobione"),
@@ -12991,11 +14006,29 @@ var DT = typeof DT !== "undefined" ? DT : {};
             ? "Awers: słowo po angielsku. Rewers: tłumaczenie, definicja i przykład. Oceniasz się sam: 1 Znowu, 2 Trudne, 3 Dobrze, 4 Łatwo."
             : "Zadania jak na kartkówce: tłumaczenie w obie strony, słowo w zdaniu z luką i słowo do definicji. Pisownia liczy się co do litery. Błędne słówka wracają w tej samej sesji.");
         const rodzajeZad = kol ? Object.keys(DT.kolokwium.RODZAJE).filter((r) => DT.dane.zadania(projekt).some((z) => z.rodzaj === r)) : [];
+        // „Więcej zadań” (od 1.9.0): najpierw pozycje z dni, które minęły, bez miejsca w planie do kolokwium (rozkład
+        // zaległości; nowe jak w planie dnia, z fiszką), potem ćwiczenia z gramatyki spoza planu dnia; dodatek bez terminu
+        const POZYCJE = ["pozycja", "pozycje", "pozycji"], CWICZENIA = ["ćwiczenie", "ćwiczenia", "ćwiczeń"];
+        const odlozone = kol ? DT.kolokwium.odlozoneGrupy(projekt, Date.now()).map((g) => ({ nazwa: g.nazwa, ids: g.ids, bezFiszek: false, slowa: POZYCJE })) : [];
+        const wiecej = odlozone.concat(kol ? tematy.map((g) => ({ nazwa: g.tytul, ids: DT.kolokwium.gramWiecej(projekt, g.id).map((z) => z.id), bezFiszek: true, slowa: CWICZENIA }))
+          .filter((x) => x.ids.length) : []);
+        const startWiecej = (x) => {
+          DT.trening.nowa(projekt, { nazwa: "Więcej zadań: " + x.nazwa, ids: x.ids, tryb, zrodlo: tryb, ekran: tryb, bezFiszek: x.bezFiszek });
+          DT.uklad.naGore();
+          DT.uklad.pokaz();
+        };
         const glowna = h("div.karta-panel.ustawienia-cwiczen",
           h("p.wybor-opis", slowka ? opisSlowek : opis),
           sekcjaKafli(kol ? "Słówka (tabele z zeszytu)" : "Zakres", "podgrupy", podgrupy.map((g) => kafel(g.id, g.nazwa, DT.dane.kartyWZakresie(projekt, [g.id]), "karty", "ksiazka"))),
           kol && grupyZad.length ? sekcjaKafli("Zadania z zeszytu", "zadGrupy", grupyZad.map((g) => kafel(g.id, g.nazwa, zadaniaGrupy(g.id), "zadania", "pisanie"))) : null,
           kol && tematy.length ? sekcjaKafli("Gramatyka", "zadGrupy", tematy.map((g) => kafel(g.id, g.tytul, zadaniaGrupy(g.id), "zadania", "karty"))) : null,
+          wiecej.length ? KM.sekcjaWyboru(odlozone.length ? "Więcej zadań" : "Więcej zadań z gramatyki", h("div.przyciski.wiecej-zadan", wiecej.map((x) =>
+            h("button.przycisk", { type: "button", "aria-label": "Więcej zadań: " + x.nazwa + ", " + U.liczba(x.ids.length, ...x.slowa), onclick: () => startWiecej(x) },
+              x.nazwa, h("span.wiecej-liczba", String(x.ids.length))))),
+            { przypis: odlozone.length
+              ? "Na początku pozycje z dni, które minęły: nie zmieściły się już w planie do kolokwium" + (wiecej.length > odlozone.length ? ", a dalej ćwiczenia z gramatyki spoza planu dnia" : "") +
+                ". To dodatek bez terminu: plan na niego nie czeka. Przycisk zaczyna rundę z samej tej grupy."
+              : "Ćwiczenia, które nie zmieściły się w planie dnia: dodatek bez terminu. Nie musisz ich robić, a plan na nie nie czeka. Przycisk zaczyna rundę z samych ćwiczeń tego tematu." }) : null,
           slowka && tryb === "pisanie" ? KM.sekcjaWyboru(kol ? "Słówka: rodzaje zadań" : "Rodzaje zadań", KM.przelaczniki({
             etykieta: "Rodzaje zadań", opcje: typySlowek.map((t) => [t, DT.slowka.nazwa(t, jezyk)]),
             stan: (t) => w.typy.indexOf(t) >= 0, przelacz: (t) => przelacz("typy", t)
@@ -13958,7 +14991,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
     pozycje.forEach((p) => { if (p.id && p.auto && p.typ !== "wypowiedz") DT.dane.zapiszOcene(projekt, p.id, p.punkty === p.max ? 3 : 1, teraz, "kolokwium", p.punkty === p.max); });
     const rekord = {
       t: teraz, tryb: "kolokwium", tekst: (quiz.czesci.filter((c) => c.typ === "sluchanie")[0] || {}).tekst || null,
-      czasSek: Math.round((teraz - quiz.start) / 1000), limitSek: Math.round(quiz.limitMs / 1000), punkty: 0, max: 0, czesci: []
+      czasSek: Math.round((teraz - quiz.start) / 1000), limitSek: Math.round(quiz.limitMs / 1000), punkty: 0, max: 0, czesci: [],
+      // id zadań i słówek tego kolokwium (od 1.9.0): kolejne próbne biorą najpierw te, których jeszcze nie było
+      ids: pozycje.filter((p) => typeof p.id === "string").map((p) => p.id).filter((id, i, a) => a.indexOf(id) === i)
     };
     const wyp = pozycje.filter((p) => p.typ === "wypowiedz");
     if (wyp.length) rekord.wypowiedz = { id: wyp[0].id, tekst: wyp[0].odp };
@@ -14070,6 +15105,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
               p.wynik && p.wynik.uwaga ? h("small.wynik-uwaga", p.wynik.uwaga) : null];
           }
           DT.ui.dodaj(wiersz, tresc);
+          // błąd albo do samooceny: wyjaśnienie zadania (gdy jest)
+          if (z && !(ok && p.auto)) { const wyj = KZ().wyjasnienie(z); if (wyj) wiersz.appendChild(wyj); }
           if (!p.auto && (p.odp && (typeof p.odp === "string" ? p.odp.trim() : true))) wiersz.appendChild(samoocena(p, wiersz));
           return wiersz;
         })))));
@@ -15864,8 +16901,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
 /* ---- 69-filmy.js ---- */
 /* Poliglota: ekran „Filmy”: lekcje wideo „Lekcja z Panem Poliglotą”.
-   Aplikacja nie zawiera żadnego filmu: przycisk „Wgraj film” zapisuje kopię pliku MP4 w pamięci przeglądarki na tym
+   Paczka aplikacji nie zawiera żadnego filmu: przycisk „Wgraj film” zapisuje kopię pliku MP4 w pamięci przeglądarki na tym
    urządzeniu (IndexedDB „poliglota-filmy”: rekordy filmów i części po 4 MiB). Nowy film nie wymaga nowej wersji aplikacji.
+   Od 1.9.0 wersja na Maca może mieć filmy wbudowane (window.DT_FILMY: opis z pliku i ścieżka do pliku w folderze filmy/
+   obok programu): odtwarzane prosto z dysku, bez kopii w pamięci przeglądarki. Odcinki planu kolokwium: krok „Obejrzyj
+   odcinek” w Dziś, a pod filmem „Po odcinku” (Ćwicz teraz, teoria, „Obejrzane”).
    Lista filmów, odtwarzacz (16:9, przyciski pod obrazem, bo napisy są w dolnej części obrazu), rozdziały, zwroty z filmu,
    pauzy na pytaniach i ćwiczenie zwrotów w trybie „Słówka”. Postęp oglądania jest w zwykłym postępie (kopia, „Połącz”).
    Logika w 49-filmy.js. Plan dnia się nie zmienia. */
@@ -15970,6 +17010,97 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return gotowa;
   }
 
+  // ---------- filmy wbudowane i odcinki planu (od 1.9.0) ----------
+  // Postęp oglądania dla planu kolokwium (krok „Obejrzyj odcinek” w Dziś liczy się po obejrzeniu do końca albo „Obejrzane”).
+  DT.kolokwium.postepFilmow = () => (DT.app && DT.app.stan && DT.app.stan.filmy) || {};
+  let wbud = null;
+  function wbudowane() {
+    if (!wbud) {
+      wbud = {};
+      (Array.isArray(window.DT_FILMY) ? window.DT_FILMY : []).forEach((w) => {
+        const sp = w && typeof w.adres === "string" && w.adres ? F.sprawdzOpis(w.opis) : null;
+        if (!sp || !sp.ok || wbud[sp.opis.id]) return;
+        const o = sp.opis;
+        wbud[o.id] = { id: o.id, opis: o, tytul: o.tytul, jezyk: o.jezyk, czas: o.czas, nazwaPliku: String(w.nazwaPliku || "").slice(0, 200),
+          rozmiar: +w.rozmiar || 0, adres: w.adres, wbudowany: true, typ: "video/mp4", dodano: 0 };
+      });
+    }
+    return wbud;
+  }
+  // id filmów w pamięci przeglądarki (krok planu: czy odcinek jest na tym urządzeniu); null: jeszcze nie wiadomo
+  let wBazie = null, czytamBaze = false;
+  function zapamietajBaze(lista) { wBazie = {}; lista.forEach((r) => { wBazie[r.id] = true; }); return lista; }
+  function listaBazy() {
+    return przygotuj().then(() => baza.lista()).then(zapamietajBaze);
+  }
+  // Odcinek dostępny: wbudowany albo wgrany. Póki pamięć przeglądarki nie odpowiedziała: tak (potem Dziś rysuje się jeszcze raz).
+  DT.kolokwium.filmDostepny = (id) => {
+    if (wbudowane()[id]) return true;
+    if (wBazie) return !!wBazie[id];
+    if (!czytamBaze) {
+      czytamBaze = true;
+      listaBazy().catch(() => { wBazie = {}; return []; }).then(() => {
+        if (DT.uklad && DT.uklad.trasa && DT.uklad.trasa().ekran === "dzis") DT.uklad.pokaz();
+      });
+    }
+    return true;
+  };
+  // Wszystkie filmy: wbudowane i z pamięci przeglądarki (ten sam film wgrany ręcznie: jeden kafelek, wbudowany).
+  function wszystkieFilmy() {
+    const w = wbudowane();
+    return listaBazy().catch(() => null).then((z) => {
+      if (z === null && !Object.keys(w).length) throw new Error("Brak pamięci na pliki");
+      return Object.keys(w).map((id) => w[id]).concat((z || []).filter((r) => !w[r.id]));
+    });
+  }
+  function znajdzFilm(id) {
+    const w = wbudowane()[id];
+    if (w) return Promise.resolve(w);
+    return przygotuj().then(() => baza.film(id));
+  }
+  function oznaczObejrzany(id) {
+    F.obejrzany(DT.app.stan, id, Date.now());
+    DT.app.poSesji();
+  }
+  // Pod filmem odcinka planu: co dalej (ćwiczenia tematu albo słówka z odcinka), teoria i „Obejrzane”.
+  function panelPoOdcinku(id, naKoniec) {
+    const projekt = DT.app.projekt();
+    const po = projekt && DT.dane.czyKolokwium(projekt) ? DT.kolokwium.poOdcinku(projekt, id) : null;
+    if (!po || (!po.temat && !po.grupy.length)) return null;
+    const przyciski = [];
+    if (po.temat) {
+      const ids = DT.kolokwium.gramWPlanie(projekt, po.temat.id).map((z) => z.id);
+      przyciski.push(h("button.przycisk.glowny.duzy", { type: "button", onclick: () => {
+        if (!ids.length) { DT.uklad.idz("materialy", "gram:" + po.temat.id); return; }
+        DT.trening.nowa(projekt, { nazwa: "Gramatyka: " + po.temat.tytul, ids, tryb: "pisanie", zrodlo: "pisanie", ekran: "pisanie", bezFiszek: true });
+        DT.uklad.idz("pisanie");
+      } }, "Ćwicz teraz", ikona("strzalka")));
+      przyciski.push(h("button.przycisk", { type: "button", onclick: () => DT.uklad.idz("materialy", "gram:" + po.temat.id) }, "Teoria"));
+    } else {
+      const ids = DT.dane.kartyWZakresie(projekt, po.grupy).map((k) => k.id);
+      if (ids.length) {
+        przyciski.push(h("button.przycisk.glowny.duzy", { type: "button", onclick: () => {
+          DT.trening.nowa(projekt, { nazwa: "Słówka z odcinka", ids, tryb: "pisanie", zrodlo: "pisanie", ekran: "pisanie" });
+          DT.uklad.idz("pisanie");
+        } }, "Ćwicz teraz", ikona("strzalka")));
+      }
+    }
+    const obejrzany = !!DT.kolokwium.obejrzany(id);
+    if (!obejrzany) {
+      przyciski.push(h("button.przycisk", { type: "button", title: "Krok „Obejrzyj odcinek” w Dziś będzie zrobiony", onclick: (e) => {
+        oznaczObejrzany(id);
+        e.currentTarget.replaceWith(h("span.film-po-obejrzany", ikona("ok"), "Obejrzane"));
+      } }, ikona("ok"), "Obejrzane"));
+    }
+    const nazwyGrup = po.grupy.map((g) => (DT.dane.podgrupy(projekt).filter((x) => x.id === g)[0] || {}).nazwa || g);
+    return h("section.karta-panel.film-po" + (naKoniec ? ".wyroznij" : ""),
+      h("h3", "Po odcinku"),
+      h("p", po.temat ? "Teraz ćwiczenia z tematu „" + po.temat.tytul + "”: te same, co w planie na dziś."
+        : "Teraz słówka z odcinka: " + nazwyGrup.join(", ") + "."),
+      obejrzany ? h("p.film-po-obejrzany", ikona("ok"), "Odcinek obejrzany: krok w Dziś jest zrobiony.") : null,
+      h("div.przyciski", przyciski));
+  }
+
   // ---------- pomocnicze ----------
   function czytajBlob(b) {
     if (b.arrayBuffer) return b.arrayBuffer();
@@ -16037,7 +17168,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
   // ---------- wgrywanie filmu ----------
   function wybierzFilm() {
     // wybór pliku od razu w obsłudze kliknięcia (telefon wymaga dotknięcia)
-    const inp = h("input", { type: "file", accept: "video/mp4,.mp4,.m4v",
+    const inp = h("input", { type: "file", accept: DT.ui.dotyk() ? "" : "video/mp4,.mp4,.m4v,.poliglota",
       style: { position: "fixed", left: "-1000px", top: "0", width: "1px", height: "1px", opacity: "0" } });
     inp.addEventListener("change", () => {
       const plik = inp.files && inp.files[0];
@@ -16067,6 +17198,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     anuluj.focus();
     return {
       ustaw(p) { const x = Math.max(0, Math.min(100, Math.floor(p))); wypelnienie.style.width = x + "%"; procent.textContent = x + "%"; },
+      napis(t) { if (!anulowano && opis.textContent !== t) opis.textContent = t; },
       przerwij: () => anulowano,
       zamknij() { document.removeEventListener("keydown", klawisz, true); tlo.remove(); }
     };
@@ -16074,6 +17206,10 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
   async function wgraj(plik) {
     const nazwa = plik.name || "film.mp4";
+    // plik „.poliglota” (materiały z odcinkami): ten sam przebieg co „Wczytaj kopię z pliku”
+    let poczatek = null;
+    try { poczatek = await czytajBlob(plik.slice(0, DT.paczka.PREFIKS)); } catch (e) { poczatek = null; }
+    if (poczatek && DT.paczka.czyPaczka(poczatek)) { await DT.app.wczytajPlik(plik); return; }
     try { await przygotuj(); } catch (e) {
       uwaga("Nie da się zapisać filmu", "Ta przeglądarka nie pozwala zapisywać plików (np. okno prywatne albo wyłączone dane witryn). Otwórz aplikację w zwykłym oknie przeglądarki i spróbuj jeszcze raz.");
       return;
@@ -16141,6 +17277,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     try {
       await F.importuj(zrodloPliku(plik), rekord, baza, { postep: (n, z) => okno.ustaw(100 * n / z), przerwij: okno.przerwij });
       okno.zamknij();
+      if (wBazie) wBazie[rekord.id] = true;
       DT.ui.toast("Film wgrany: " + rekord.tytul, "ok");
       if (!opis && ios()) DT.ui.toast(wskazowkaIOS);
       DT.uklad.idz("filmy", rekord.id);
@@ -16154,6 +17291,63 @@ var DT = typeof DT !== "undefined" ? DT : {};
       delete wToku[rekord.klucz];
     }
   }
+
+  // ---------- odcinki z pliku „.poliglota” (od 1.9.0) ----------
+  // Po wczytaniu materiałów: brakujące odcinki po kolei do pamięci przeglądarki (części po 4 MiB, suma sprawdzana
+  // w trakcie). Wbudowane (Mac) i już zapisane są pomijane, więc ten sam plik wczytany jeszcze raz dokłada tylko brakujące.
+  DT.paczka.zapiszFilmy = async function (plik, nag) {
+    const ponownie = " Materiały i plan są już wczytane. Wczytaj ten sam plik jeszcze raz, a dojdą tylko brakujące odcinki.";
+    try { await przygotuj(); } catch (e) {
+      uwaga("Odcinki nie zapisały się", "Ta przeglądarka nie pozwala zapisywać filmów (np. okno prywatne albo wyłączone dane witryn). Otwórz aplikację w zwykłym oknie." + ponownie);
+      return null;
+    }
+    let obecne = [];
+    try { obecne = await baza.lista(); } catch (e) { obecne = []; }
+    const lista = DT.paczka.doWgrania(nag, obecne, wbudowane());
+    if (!lista.length) { DT.ui.toast("Wszystkie odcinki z pliku już są na tym urządzeniu (" + nag.filmy.length + ").", "ok"); return { zapisane: [], uszkodzone: [], pominiete: [], blad: null }; }
+    const suma = lista.reduce((s, f) => s + f.rozmiar, 0);
+    try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* bez zgody filmy i tak się zapiszą */ }
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        if (est && isFinite(est.quota) && est.quota > 0 && isFinite(est.usage)) {
+          const wolne = est.quota - est.usage;
+          if (wolne < suma + 8 * 1048576) {
+            const dalej = await DT.ui.okno({
+              tytul: "Mało miejsca na odcinki",
+              tresc: h("p", "Odcinki potrzebują " + okolo(suma) + ", a przeglądarka ma wolne " + okolo(Math.max(0, wolne)) + ". Materiały i plan są już wczytane. " +
+                "Mogę zapisać tyle odcinków, ile się zmieści; resztę dołożysz później: zwolnij miejsce i wczytaj ten sam plik jeszcze raz."),
+              przyciski: [{ tekst: "Później", wartosc: false }, { tekst: "Zapisz, ile się zmieści", wartosc: true, klasa: "glowny" }]
+            });
+            if (dalej !== true) { DT.ui.toast("Odcinków nie zapisano. Plan i zadania są już wczytane."); return null; }
+          }
+        }
+      }
+    } catch (e) { /* bez szacunku: zapis sam powie, gdy zabraknie miejsca */ }
+    const przed = []; lista.reduce((s, f) => { przed.push(s); return s + f.rozmiar; }, 0);
+    const okno = oknoPostepu("Zapisuję odcinki");
+    const w = await DT.paczka.wgrajFilmy({ rozmiar: plik.size, czytaj: (od, dokad) => czytajBlob(plik.slice(od, dokad)) }, nag, lista, baza, {
+      postep: (i, n, proc, f) => {
+        okno.ustaw(100 * (przed[i] + f.rozmiar * proc / 100) / suma);
+        okno.napis("Odcinek " + (i + 1) + " z " + n + ": " + f.tytul + ". Zapisuję w pamięci przeglądarki na tym urządzeniu.");
+      },
+      przerwij: okno.przerwij,
+      start: (r) => { wToku[r.klucz] = true; },
+      koniec: (r) => { delete wToku[r.klucz]; }
+    });
+    okno.zamknij();
+    if (wBazie) w.zapisane.forEach((r) => { wBazie[r.id] = true; });
+    const ile = "Zapisano " + w.zapisane.length + " z " + lista.length + (lista.length === 1 ? " odcinka." : " odcinków.");
+    const tytuly = (ids) => ids.map((id) => "„" + ((lista.filter((f) => f.id === id)[0] || {}).tytul || id) + "”").join(", ");
+    if (w.blad && w.blad.name === "Przerwano") DT.ui.toast("Przerwano. " + ile + ponownie);
+    else if (w.blad && DT.paczka.brakMiejsca(w.blad)) uwaga("Zabrakło miejsca", ile + " Zwolnij miejsce na urządzeniu (albo usuń obejrzane odcinki w Filmach)." + ponownie);
+    else if (w.blad) uwaga("Nie udało się zapisać odcinków", ile + (w.blad.message ? " (" + w.blad.message + ")" : "") + ponownie);
+    else if (w.uszkodzone.length) uwaga("Część odcinków jest uszkodzona", ile + " W pliku uszkodzone są: " + tytuly(w.uszkodzone) + ". Poproś o plik jeszcze raz (najlepiej innym sposobem przesłania) i wczytaj go: dojdą tylko brakujące.");
+    else DT.ui.toast("Zapisano odcinki: " + w.zapisane.length + " (" + okolo(suma) + "). Są w planie „Dziś” i w zakładce „Filmy”.", "ok");
+    const ekran = DT.uklad.trasa().ekran;
+    if (ekran === "filmy" || ekran === "dzis") DT.uklad.pokaz();
+    return w;
+  };
 
   // ---------- lista filmów ----------
   const przyciskWgraj = () => h("button.przycisk.glowny.duzy", { type: "button", onclick: wybierzFilm }, ikona("wczytaj"), "Wgraj film");
@@ -16180,7 +17374,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     kont.appendChild(lista);
     kont.appendChild(miejsce);
     const moj = kont;
-    przygotuj().then(() => baza.lista()).then((filmy) => {
+    wszystkieFilmy().then((filmy) => {
       if (!moj.isConnected) return;
       DT.ui.wyczysc(lista);
       if (!filmy.length) {
@@ -16190,10 +17384,15 @@ var DT = typeof DT !== "undefined" ? DT : {};
       }
       const post = postepy();
       const KOLEJNOSC = { trwa: 0, nowy: 1, obejrzany: 2 };
+      // nowe: odcinki kolokwium po kolei (jak w planie, także wczytane z jednego pliku naraz), inne filmy: najnowszy na górze;
+      // tytuły z numerem po kolei (2 przed 10)
+      const projekt = DT.app.projekt();
+      const odcinki = projekt && DT.dane.czyKolokwium(projekt) ? DT.kolokwium.filmy(projekt).map((f) => f.id) : [];
+      const nrOdcinka = (r) => { const i = odcinki.indexOf(r.id); return i < 0 ? Infinity : i; };
       const z = filmy.map((r) => ({ r, o: opisStanu(r), p: post[r.id] || {} }));
       z.sort((a, b) => KOLEJNOSC[a.o.s.rodzaj] - KOLEJNOSC[b.o.s.rodzaj] ||
-        (a.o.s.rodzaj === "nowy" ? (b.r.dodano || 0) - (a.r.dodano || 0) : (b.p.t || 0) - (a.p.t || 0)) ||
-        String(a.r.tytul).localeCompare(String(b.r.tytul), "pl"));
+        (a.o.s.rodzaj === "nowy" ? (nrOdcinka(a.r) - nrOdcinka(b.r)) || (b.r.dodano || 0) - (a.r.dodano || 0) : (b.p.t || 0) - (a.p.t || 0)) ||
+        String(a.r.tytul).localeCompare(String(b.r.tytul), "pl", { numeric: true }));
       z.forEach(({ r, o }) => {
         const proc = o.s.rodzaj === "trwa" && r.czas ? Math.min(100, Math.round(100 * o.s.poz / r.czas)) : o.s.rodzaj === "obejrzany" ? 100 : 0;
         lista.appendChild(h("a.film-kafel." + o.s.rodzaj, { href: "#/filmy/" + encodeURIComponent(r.id) },
@@ -16204,8 +17403,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
             h("div.film-kafel-info", znaczekJezyka(r.jezyk), r.czas ? h("span", czasFilmu(r.czas)) : null,
               h("span.film-kafel-stan", o.tekst)))));
       });
-      const suma = filmy.reduce((s, r) => s + (r.rozmiar || 0), 0);
-      miejsce.textContent = "Filmy zajmują na tym urządzeniu " + okolo(suma) + ". Filmów nie ma w kopii postępu (jest w niej tylko miejsce oglądania): na innym urządzeniu wgraj film jeszcze raz.";
+      const suma = filmy.filter((r) => !r.wbudowany).reduce((s, r) => s + (r.rozmiar || 0), 0);
+      const ileWbud = filmy.filter((r) => r.wbudowany).length;
+      miejsce.textContent = (ileWbud ? DT.u.liczba(ileWbud, "film jest wbudowany", "filmy są wbudowane", "filmów jest wbudowanych") + " w program (pliki w folderze filmy obok programu). " : "") +
+        (suma ? "Wgrane filmy zajmują w pamięci przeglądarki " + okolo(suma) + ". " : "") +
+        "Filmów nie ma w kopii postępu (jest w niej tylko miejsce oglądania): na innym urządzeniu wgraj film jeszcze raz.";
     }).catch(() => {
       if (!moj.isConnected) return;
       DT.ui.wyczysc(lista);
@@ -16222,20 +17424,35 @@ var DT = typeof DT !== "undefined" ? DT : {};
     kont.appendChild(wstecz);
     kont.appendChild(tresc);
     const moj = kont;
-    przygotuj().then(() => baza.film(id)).then((rekord) => {
+    znajdzFilm(id).catch(() => undefined).then((rekord) => {
       if (!moj.isConnected || DT.uklad.trasa().param !== id) return;
       DT.ui.wyczysc(tresc);
-      if (!rekord) {
-        tresc.appendChild(h("div.karta-panel", h("p", "Tego filmu nie ma na tym urządzeniu. Wgraj go na liście filmów."),
-          h("div.przyciski", h("a.przycisk.glowny", { href: "#/filmy" }, "Lista filmów"))));
-        return;
-      }
+      if (!rekord) { rysujBrak(tresc, id, rekord === undefined); return; }
       biezacy = odtwarzacz(tresc, rekord);
-    }).catch(() => {
-      if (!moj.isConnected) return;
-      DT.ui.wyczysc(tresc);
-      tresc.appendChild(h("div.karta-panel", h("p", "Ta przeglądarka nie pozwala odczytać filmów (np. okno prywatne albo wyłączone dane witryn).")));
     });
+  }
+
+  // Filmu nie ma na tym urządzeniu. Odcinek planu: „w przygotowaniu” (plan dnia nie stoi), „Wgraj film”, „Po odcinku”.
+  function rysujBrak(tresc, id, bezBazy) {
+    const projekt = DT.app.projekt();
+    const f = projekt && DT.dane.czyKolokwium(projekt) ? DT.kolokwium.film(projekt, id) : null;
+    if (!f) {
+      tresc.appendChild(h("div.karta-panel", h("p", bezBazy
+        ? "Ta przeglądarka nie pozwala odczytać filmów (np. okno prywatne albo wyłączone dane witryn)."
+        : "Tego filmu nie ma na tym urządzeniu. Wgraj go na liście filmów."),
+        h("div.przyciski", h("a.przycisk.glowny", { href: "#/filmy" }, "Lista filmów"))));
+      return;
+    }
+    tresc.appendChild(h("div.film-naglowek", h("h2", f.tytul)));
+    tresc.appendChild(h("div.karta-panel.film-brak",
+      h("div.film-brak-obraz", ikona("film")),
+      h("div",
+        h("h3", "Odcinek w przygotowaniu"),
+        h("p", "Tego odcinka jeszcze nie ma na tym urządzeniu. Plan na dziś rób dalej: ćwiczenia są niżej i w kolejnych krokach w Dziś."),
+        h("p.przypis", "Masz już plik tego odcinka (MP4)? Wgraj go: film zostanie w pamięci przeglądarki na tym urządzeniu."),
+        h("div.przyciski", h("button.przycisk", { type: "button", onclick: wybierzFilm }, ikona("wczytaj"), "Wgraj film")))));
+    const po = panelPoOdcinku(id, false);
+    if (po) tresc.appendChild(po);
   }
 
   function odtwarzacz(kont, rekord) {
@@ -16336,10 +17553,14 @@ var DT = typeof DT !== "undefined" ? DT : {};
         przyciskiRozdz.length ? h("section.karta-panel.film-rozdzialy", h("h3", "Rozdziały"), h("div.film-rozdzialy-lista", przyciskiRozdz)) : null,
         listaZwrotow.length ? h("section.karta-panel.film-zwroty", h("h3", "Zwroty z filmu"), h("ul.film-zwroty-lista", listaZwrotow)) : null));
     }
+    let po = panelPoOdcinku(id, false);
+    if (po) kont.appendChild(po);
     if (cwicz) kont.appendChild(cwicz);
-    kont.appendChild(h("div.przyciski.film-usun",
-      h("button.przycisk.maly.niebezpieczny", { type: "button", onclick: usun }, ikona("kosz"), "Usuń film"),
-      h("small.przypis", "Plik: " + (rekord.nazwaPliku || "film") + " · " + mb(rekord.rozmiar) + " · wgrano " + DT.ui.dataGodzina(rekord.dodano))));
+    kont.appendChild(rekord.wbudowany
+      ? h("div.przyciski.film-usun", h("small.przypis", "Film wbudowany w program: plik " + (rekord.nazwaPliku || "film") + (rekord.rozmiar ? " · " + mb(rekord.rozmiar) : "") + " w folderze filmy obok programu."))
+      : h("div.przyciski.film-usun",
+        h("button.przycisk.maly.niebezpieczny", { type: "button", onclick: usun }, ikona("kosz"), "Usuń film"),
+        h("small.przypis", "Plik: " + (rekord.nazwaPliku || "film") + " · " + mb(rekord.rozmiar) + " · wgrano " + DT.ui.dataGodzina(rekord.dodano))));
 
     // ---------- sterowanie ----------
     function ustawTempo(v) {
@@ -16478,6 +17699,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
       ustawGraj();
       F.obejrzany(DT.app.stan, id, Date.now());
       DT.app.poSesji();
+      // odcinek planu: „Po odcinku” wyróżniony, bez przycisku „Obejrzane”
+      const nowy = panelPoOdcinku(id, true);
+      if (po && nowy) { po.replaceWith(nowy); po = nowy; }
+      const bezRuchu = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (po) { try { po.scrollIntoView({ behavior: bezRuchu ? "auto" : "smooth", block: "nearest" }); } catch (e) { /* bez znaczenia */ } }
     });
     video.addEventListener("loadedmetadata", () => {
       const d = video.duration;
@@ -16496,7 +17722,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
     });
     video.addEventListener("error", () => {
       if (!video.getAttribute("src")) return;
-      komunikat.textContent = "Ta przeglądarka nie odtworzyła filmu. Film musi być w formacie MP4 (obraz H.264, dźwięk AAC).";
+      komunikat.textContent = rekord.wbudowany && video.error && video.error.code === 4 && !video.duration
+        ? "Nie znalazłem pliku filmu (" + (rekord.nazwaPliku || "film") + ") w folderze filmy obok programu."
+        : "Ta przeglądarka nie odtworzyła filmu. Film musi być w formacie MP4 (obraz H.264, dźwięk AAC).";
     });
     pasek.addEventListener("input", () => { przesuwam = true; pokazCzas(); });
     pasek.addEventListener("change", () => { przesuwam = false; skoczDo(+pasek.value, false); zapisz(true); });
@@ -16508,9 +17736,15 @@ var DT = typeof DT !== "undefined" ? DT : {};
     pokazCzas();
     if (tempo !== 1) { video.playbackRate = tempo; video.defaultPlaybackRate = tempo; }
 
+    // film wbudowany: prosto z pliku obok programu
+    if (rekord.wbudowany) {
+      komunikat.textContent = "Wczytuję film…";
+      video.src = rekord.adres;
+      try { video.load(); } catch (e) { /* bez znaczenia */ }
+    }
     // film z pamięci przeglądarki: części po kolei, każda w osobnym kawałku Blob, potem jeden Blob do odtwarzania
     const kawalki = [];
-    F.czytaj(rekord, baza, (d) => { kawalki.push(new Blob([d])); }, (n, z) => {
+    if (!rekord.wbudowany) F.czytaj(rekord, baza, (d) => { kawalki.push(new Blob([d])); }, (n, z) => {
       if (!zamkniety) komunikat.textContent = "Wczytuję film… " + Math.floor(100 * n / z) + "%";
     }).then(() => {
       if (zamkniety) return;
@@ -16533,6 +17767,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
       zamknij();
       try {
         await baza.usunFilm(rekord);
+        if (wBazie) delete wBazie[rekord.id];
         DT.ui.toast("Film usunięty.", "ok");
       } catch (e) {
         DT.ui.toast("Nie udało się usunąć filmu. Spróbuj jeszcze raz.", "blad");
@@ -16610,7 +17845,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     };
     if (gotowe) { rysuj(); return; }
     kont.appendChild(h("p.pusto", "Wczytuję zwroty…"));
-    przygotuj().then(() => baza.film(id)).then((rekord) => {
+    znajdzFilm(id).then((rekord) => {
       if (!moj.isConnected || DT.uklad.trasa().param !== "zwroty/" + id) return;
       if (!rekord || !rekord.opis || !rekord.opis.zwroty.length) { DT.uklad.idz("filmy", id); return; }
       talia = { stan: DT.app.stan, id, opis: rekord.opis, p: F.projektZwrotow(DT.app.stan, rekord.opis, Date.now()) };
@@ -16646,7 +17881,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     // Na ekran Dziś („Oglądaj dalej”): film w trakcie (ostatnio oglądany), a gdy go nie ma, najnowszy nieobejrzany,
     // w języku projektu. Promise z {id, tytul, trwa, opis, proc, obraz} albo null (brak filmów albo bazy filmów).
     doDzis(jezyk) {
-      return przygotuj().then(() => baza.lista()).then((filmy) => {
+      return wszystkieFilmy().then((filmy) => {
         const post = postepy();
         const z = filmy.filter((r) => !jezyk || !r.jezyk || r.jezyk === jezyk)
           .map((r) => ({ r, s: F.stanFilmu(F.postep(DT.app.stan, r.id), r.czas), p: post[r.id] || {} }));
@@ -16672,7 +17907,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
 })(DT);
 
 /* ---- 70-postepy.js ---- */
-/* Poliglota: ekran „Postępy” (klawisz T, 1.7.0): kalendarz nauki z planem do kolokwium (tygodnie w kolumnach),
+/* Poliglota: ekran „Postępy” (1.7.0): kalendarz nauki z planem do kolokwium (tygodnie w kolumnach),
    dni i czas w tym miesiącu, najdłuższa seria, ramka z papugą w birecie (dni do terminu i plan minut), opanowanie
    według kategorii i trofea („3 z 12”). Liczby bez DOM są w 42-postepy.js, 41-ziarenka.js i 49-trofea.js. */
 (function (DT) {
@@ -17273,12 +18508,40 @@ var DT = typeof DT !== "undefined" ? DT : {};
     pobierz();
   };
 
+  // Kopia postępu albo materiały: plik JSON (do 20 MB) albo „.poliglota” z odcinkami (od 1.9.0: kilkaset MB,
+  // czytany po kawałku; najpierw materiały z nagłówka, potem brakujące odcinki do pamięci przeglądarki).
   app.wczytajZPliku = async function () {
-    const plik = await DT.ui.wybierzPlik(".json,application/json");
-    if (!plik) return;
-    if (plik.blad) { DT.ui.toast(plik.blad, "blad"); return; }
-    const spr = DT.magazyn.sprawdzPlik(plik.tekst);
-    if (!spr.ok) { DT.ui.toast(spr.opis, "blad"); return; }
+    const plik = await DT.ui.wybierzPlikSurowy(".json,.poliglota,application/json");
+    if (plik) await app.wczytajPlik(plik);
+  };
+  app.wczytajPlik = async function (plik) {
+    let paczka = null;
+    try { paczka = await DT.paczka.czytajNaglowek({ rozmiar: plik.size, czytaj: (od, dokad) => DT.ui.czytajBajty(plik.slice(od, dokad)) }); }
+    catch (e) { DT.ui.toast("Nie udało się odczytać pliku „" + plik.name + "”. Spróbuj wybrać go jeszcze raz.", "blad"); return false; }
+    if (paczka && !paczka.ok) {
+      DT.ui.toast(paczka.nowszy ? "Ten plik jest z nowszej wersji Poligloty. Zaktualizuj aplikację i wczytaj go jeszcze raz."
+        : "Plik z odcinkami jest uszkodzony: " + paczka.powod + ". Poproś o niego jeszcze raz.", "blad");
+      return false;
+    }
+    let tekst;
+    if (paczka) tekst = paczka.daneTekst;
+    else {
+      if (plik.size > DT.magazyn.MAX_ROZMIAR) { DT.ui.toast("Plik jest za duży (limit 20 MB).", "blad"); return false; }
+      tekst = await DT.ui.czytajTekst(plik);
+      if (tekst === null) { DT.ui.toast("Nie udało się odczytać pliku „" + plik.name + "”.", "blad"); return false; }
+    }
+    const nag = paczka ? paczka.naglowek : null;
+    const wczytano = await wczytajDane(tekst, nag);
+    if (wczytano && nag && nag.filmy.length && DT.paczka.zapiszFilmy) await DT.paczka.zapiszFilmy(plik, nag);
+    return wczytano;
+  };
+  async function wczytajDane(tekst, nag) {
+    const spr = DT.magazyn.sprawdzPlik(tekst);
+    if (!spr.ok) { DT.ui.toast(spr.opis, "blad"); return false; }
+    // plik z odcinkami: ile ich jest i ile zajmą (zapis po materiałach)
+    const filmow = nag ? nag.filmy.length : 0;
+    const oFilmach = filmow ? " W pliku " + DT.u.liczba(filmow, "jest odcinek", "są odcinki", "jest odcinków").replace(/^(\d+) (.*)$/, "$2: $1") +
+      " (" + DT.paczka.mb(nag.filmy.reduce((s, f) => s + f.rozmiar, 0)) + ")." + (filmow === 1 ? " Zapisze się na tym urządzeniu zaraz po materiałach." : " Zapiszą się na tym urządzeniu zaraz po materiałach, jeden po drugim.") : "";
     // paczka bez danych (telefon) bierze karty z pliku; paczka z danymi (Mac) ma własne
     const karty = !paczkaZDanymi && spr.wbudowane.length ? spr.wbudowane : null;
     const znane = (karty || DT.dane.wbudowane()).map((w) => w.projekt.id);
@@ -17291,18 +18554,19 @@ var DT = typeof DT !== "undefined" ? DT : {};
     // plik z samymi materiałami (np. nowy zakres od kolegi): bez postępu w pliku, więc tylko „połącz” (postęp zostaje)
     const tylkoMaterialy = !(spr.stan.projekty || []).length && spr.wbudowane.length > 0;
     if (tylkoMaterialy && DT.scalanie.maNauke(app.stan)) {
-      wybor = (await DT.ui.potwierdz("Wgrać nowe materiały?", spr.opis + " Twoje projekty dostaną nowe słówka, zadania, teksty i plan, a Twój postęp zostaje bez zmian.", "Wgraj materiały")) ? "polacz" : null;
+      wybor = (await DT.ui.potwierdz("Wgrać nowe materiały?", spr.opis + " Twoje projekty dostaną nowe słówka, zadania, teksty i plan, a Twój postęp zostaje bez zmian." + oFilmach, "Wgraj materiały")) ? "polacz" : null;
     } else if (DT.scalanie.maNauke(app.stan)) {
       wybor = await DT.ui.okno({
         tytul: "Wczytać postęp?",
-        tresc: h("div", h("p", spr.opis + uwaga),
+        tresc: h("div", h("p", spr.opis + uwaga + oFilmach),
           h("p", "Postęp " + gdzie + " też jest. „Połącz” zachowa naukę z obu (przy każdej karcie liczy się nowsza odpowiedź), a „Zastąp” ustawi wszystko dokładnie jak w pliku.")),
         przyciski: [{ tekst: "Anuluj", wartosc: null }, { tekst: "Zastąp", wartosc: "zastap" }, { tekst: "Połącz", wartosc: "polacz", klasa: "glowny" }]
       });
     } else {
-      wybor = (await DT.ui.potwierdz("Wczytać postęp?", spr.opis + uwaga + " Obecny postęp " + gdzie + " zostanie zastąpiony zawartością pliku.", "Wczytaj")) ? "zastap" : null;
+      wybor = (await DT.ui.potwierdz(filmow ? "Wgrać materiały z odcinkami?" : "Wczytać postęp?", spr.opis + uwaga +
+        (tylkoMaterialy ? "" : " Obecny postęp " + gdzie + " zostanie zastąpiony zawartością pliku.") + oFilmach, filmow ? "Wgraj" : "Wczytaj")) ? "zastap" : null;
     }
-    if (!wybor) return;
+    if (!wybor) return false;
     // nagrania do tekstów: do pamięci przeglądarki na tym urządzeniu (w paczce aplikacji ich nie ma)
     if (DT.nagrania && Object.keys(spr.nagrania || {}).length) {
       DT.nagrania.zapisz(spr.nagrania).then((n) => {
@@ -17327,9 +18591,10 @@ var DT = typeof DT !== "undefined" ? DT : {};
     app.ustawMotyw();
     DT.uklad.odswiezPasek();
     DT.uklad.idz("dzis");
-    DT.ui.toast(wybor === "polacz" ? "Połączono postęp z pliku z postępem " + gdzie + "." : "Wczytano postęp z pliku.", "ok");
+    DT.ui.toast(tylkoMaterialy ? "Wczytano materiały z pliku." : wybor === "polacz" ? "Połączono postęp z pliku z postępem " + gdzie + "." : "Wczytano postęp z pliku.", "ok");
     komunikatArchiwum();
-  };
+    return true;
+  }
 
   function powitanie() {
     const dotyk = DT.ui.dotyk();
@@ -17346,7 +18611,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
               (instalacja ? " Najpierw dodaj aplikację do ekranu początkowego i wczytaj kopię już w niej." : ""))
           ] : [
             h("li", "Postęp zapisuje się sam w przeglądarce. Kopię do pliku zapiszesz w Ustawieniach, w karcie „Kopia postępu”."),
-            h("li", "Klawiatura: litery przy nazwach w menu (np. D = Dziś, T = Postępy, U = Ustawienia) przełączają ekrany, Enter zaczyna, ⌥A ⌥O ⌥U ⌥S wpisują ä ö ü ß.")
+            h("li", "Klawiatura: Enter zaczyna, ⌥A ⌥O ⌥U ⌥S wpisują ä ö ü ß.")
           ])),
       // wybór pliku od razu w obsłudze kliknięcia (telefon otwiera go tylko po dotknięciu)
       przyciski: [{ tekst: "Mam kopię: wczytaj postęp", wartosc: "wczytaj", akcja: app.wczytajZPliku }, { tekst: "Zaczynamy", wartosc: "start", klasa: "glowny" }]
