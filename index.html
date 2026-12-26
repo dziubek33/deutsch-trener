@@ -3,7 +3,7 @@
 <html lang="pl" data-motyw="jasny">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RizXao9lWTmoX0wvyWHyx4Ymr3dwqZN/SWV8zdS44HU=' 'sha256-iOnlhh40/y2YpNnK9l6nMLIy659xupwRN6YhjPVt1gg=' 'sha256-Cy8QrdHemY/X3EB477yFlM2sw2ojdTmMIUuirI9RTRc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-RizXao9lWTmoX0wvyWHyx4Ymr3dwqZN/SWV8zdS44HU=' 'sha256-iOnlhh40/y2YpNnK9l6nMLIy659xupwRN6YhjPVt1gg=' 'sha256-uH3BXnCuga4FZrw3Z7Qh7mHKpFkgFnsrfVhhsCJQFJA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="ikona-180.png">
@@ -1790,10 +1790,13 @@ span.koniec-ikona { width: 34px; color: var(--tekst2); }
 .slowka-grupy-wybor summary { cursor: pointer; font-weight: 800; color: var(--akcent-tekst); }
 .slowka-grupy-talii { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .slowka-grupy-talii > strong { font-size: 15px; }
-.kafle-czesci { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* kafelki części: tyle kolumn, ile się zmieści (od 1.9.1; wcześniej 3 kolumny i wąskie kafelki przy 1280 px łamały słowa) */
+.kafle-czesci { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; }
 .kafel-czesci { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 18px; border: 2.5px solid var(--cien); background: var(--panel); box-shadow: 0 2px 0 var(--cien); }
 .kafel-czesci-nag { display: flex; align-items: center; gap: 10px; }
 .kafel-czesci .kafel-nazwa { padding-right: 0; }
+.kafel-czesci .krokomierz { flex-wrap: wrap; }
+.kafel-czesci .krokomierz-et { flex: 1 1 0; min-width: 6.5em; overflow-wrap: break-word; }
 .krokomierz { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .krokomierz-et { min-width: 0; font-size: 14px; font-weight: 700; color: var(--tekst2); overflow-wrap: anywhere; line-height: 1.3; }
 .krokomierz-pola { display: inline-flex; align-items: center; gap: 4px; flex: none; }
@@ -1805,8 +1808,6 @@ span.koniec-ikona { width: 34px; color: var(--tekst2); }
 .krokomierz.wiersz { flex-direction: row-reverse; justify-content: flex-end; gap: 14px; }
 .wybor-sekcja .krokomierz.wiersz .krokomierz-et { font-size: 15px; }
 .probne-ustawienia .baner { margin-bottom: 20px; }
-@media (max-width: 1100px) { .kafle-czesci { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .kafle-czesci { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
   .krokomierz-btn { width: 40px; height: 40px; }
   .pole.krokomierz-pole { width: 52px; min-height: 40px; }
@@ -2006,6 +2007,23 @@ span.koniec-ikona { width: 34px; color: var(--tekst2); }
   .tt-pkt { font-size: 18px; }
 }
 
+/* ---------- 1.9.1: poprawki po zrzutach ---------- */
+/* luki: pola w sąsiednich wierszach tekstu nie stykają się (ok. 10 px); pole samej końcówki wąskie, tuż przy słowie */
+.zadanie-tekst .pole.odpowiedz.pole-w-zdaniu, .luka-wiersz .pole.odpowiedz.pole-w-zdaniu { margin-top: 5px; margin-bottom: 5px; }
+.pole.odpowiedz.pole-w-zdaniu.pole-koncowka { margin-left: 1px; padding-left: 4px; padding-right: 4px; text-align: center; }
+/* „Podpowiedź” pod „Sprawdź”: 12 px widocznego odstępu pod cieniem przycisku (4 px marginesu przycisku − 5 px cienia + 13 px) */
+.pisanie-akcje > div { margin-top: 13px; }
+/* przekształcenie w arkuszu próbnego kolokwium: zdanie do przekształcenia nad polem */
+.zadanie-przeksztalc { margin: 2px 0 8px; line-height: 1.5; }
+@media (max-width: 860px) {
+  /* po odpowiedzi pasek z „Dalej” przyklejony nad dolnym paskiem zakładek: widać go bez przewijania, także przy długim
+     „Dlaczego tak?” (karta przewija się pod nim); przy otwartej klawiaturze (dolny pasek schowany) tuż nad klawiaturą */
+  .pasek-odp { position: sticky; bottom: var(--dolny-pasek-wys, calc(70px + env(safe-area-inset-bottom))); z-index: 20; box-shadow: 0 -8px 18px rgba(0, 0, 0, .10); }
+  body.klawiatura .pasek-odp { bottom: var(--klawiatura-wys, 0px); }
+  /* przycisk „Dalej: …” na ekranie Dziś mieści się w karcie także przy 360 px (napis może zejść do drugiego wiersza) */
+  .baner-akcja .przycisk { flex: 1 1 100%; min-width: 0; max-width: 100%; white-space: normal; text-align: center; padding: 10px 16px; font-size: 17px; letter-spacing: .3px; }
+}
+
 </style>
 </head>
 <body>
@@ -2028,7 +2046,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
 (function (DT) {
   "use strict";
 
-  DT.wersja = "1.9.0";
+  DT.wersja = "1.9.1";
 
   var MIN = 60 * 1000;
   var GODZ = 60 * MIN;
@@ -2276,6 +2294,86 @@ var DT = typeof DT !== "undefined" ? DT : {};
   O.DOMYSLNE_DE_SLOWKA = { ignorujWielkoscLiter: false, dozwolonyZaimek: false, perfektBezHat: false, toOpcjonalne: false };
   var RODZAJNIKI = { der: "męski", die: "żeński", das: "nijaki" };
 
+  // ---------- końcówki i słowa gramatyczne (od 1.9.1) ----------
+  // Inna końcówka albo inne słowo gramatyczne to błąd gramatyczny, nigdy „literówka”: odpowiedź jest zła (bez połowy
+  // punktów i ziarenek), a komunikat podaje dobrą formę. „Literówka” zostaje dla dłuższych słów z błędem poza końcówką.
+  // Słowa gramatyczne: rodzajniki i zaimki z końcówkami, zaimki osobowe, przyimki i ich ściągnięcia, spójniki,
+  // najczęstsze formy czasowników posiłkowych i modalnych.
+  var SLOWA_GRAM = {};
+  ("der die das dem den des dass wenn wann als also ob weil denn dann damit wie zum zur im ins am ans beim vom" +
+    " ich du er sie es wir ihr mich dich sich uns euch mir dir ihm ihn ihnen man" +
+    " mit nach bei seit von zu aus für gegen ohne um durch bis in an auf über unter vor hinter neben zwischen während wegen trotz" +
+    " bin bist ist sind seid war warst waren wart habe hast hat haben habt hatte hattest hatten hattet" +
+    " werde wirst wird werden werdet wurde wurdest wurden kann kannst können könnt muss musst müssen müsst" +
+    " will willst wollen wollt darf darfst dürfen dürft soll sollst sollen sollt mag magst mögen möchte möchtest möchten")
+    .split(" ").forEach(function (w) { SLOWA_GRAM[w] = true; });
+  ["ein", "kein", "mein", "dein", "sein", "ihr", "unser", "eur", "dies", "jed", "welch", "manch", "solch", "all"].forEach(function (r) {
+    ["", "e", "en", "em", "er", "es"].forEach(function (k) { SLOWA_GRAM[r + k] = true; });
+  });
+  O.slowoGramatyczne = function (w) { return SLOWA_GRAM[String(w || "").toLowerCase()] === true; };
+
+  // Końcówki: słowa pisane małą literą (przymiotniki, czasowniki, zaimki) i rzeczowniki (wielka litera; bez -t, -m, -r,
+  // żeby „Zukunf” zamiast „Zukunft” zostało literówką).
+  var KONCOWKI = {}, KONCOWKI_RZ = {};
+  ["", "e", "n", "s", "t", "m", "r", "en", "er", "es", "em", "et", "st", "te", "est", "ten", "tet", "ern", "ens"].forEach(function (k) { KONCOWKI[k] = true; });
+  ["", "e", "n", "s", "en", "es", "er", "ern", "ns", "ens"].forEach(function (k) { KONCOWKI_RZ[k] = true; });
+
+  // Czy słowo odpowiedzi różni się od słowa wzoru tylko końcówką (ten sam początek, co najmniej 3 litery)?
+  O.innaKoncowka = function (x, y) {
+    x = String(x || ""); y = String(y || "");
+    if (!x || !y || x === y) return false;
+    var kon = /^[A-ZÄÖÜ]/.test(y) ? KONCOWKI_RZ : KONCOWKI;
+    var xl = x.toLowerCase(), yl = y.toLowerCase(), i = 0;
+    while (i < xl.length && i < yl.length && xl[i] === yl[i]) i++;
+    for (var k = i; k >= 3 && k >= i - 2; k--) {
+      if (kon[xl.slice(k)] && kon[yl.slice(k)] && xl.slice(k) !== yl.slice(k)) return true;
+    }
+    return false;
+  };
+
+  // Rodzaj różnicy między słowem odpowiedzi (x) a słowem wzoru (y): „slowo” (inne słowo gramatyczne: dem/den, dass/das),
+  // „koncowka”, „wielkosc” (tylko wielkość liter), „literowka” (do dwóch liter w słowie dłuższym niż 3 litery) albo „inne”.
+  O.rodzajRoznicy = function (x, y) {
+    var xl = String(x).toLowerCase(), yl = String(y).toLowerCase();
+    if (xl === yl) return "wielkosc";
+    if (SLOWA_GRAM[xl] && SLOWA_GRAM[yl]) return "slowo";
+    if (O.innaKoncowka(x, y)) return "koncowka";
+    if (yl.length > 3 && T.levenshtein(xl, yl) <= 2) return "literowka";
+    return "inne";
+  };
+
+  // Odpowiedź i wzór słowo po słowie (ta sama liczba słów). Wynik: null (nie ma błędu gramatycznego albo któreś słowo
+  // jest zupełnie inne, więc to może być inna dobra wersja) albo {kod: "koncowka"|"slowo_gram", pary: [{odp, wzor, rodzaj}]}.
+  O.bledyGramatyczne = function (a, e) {
+    var wa = String(a || "").split(" "), we = String(e || "").split(" ");
+    if (wa.length !== we.length) return null;
+    var pary = [];
+    for (var i = 0; i < wa.length; i++) {
+      if (wa[i] === we[i]) continue;
+      var x = wa[i].replace(/[.,;:!?"]+$/, ""), y = we[i].replace(/[.,;:!?"]+$/, "");
+      if (wa[i].slice(x.length) !== we[i].slice(y.length) || !x || !y) return null;
+      var r = O.rodzajRoznicy(x, y);
+      if (r === "inne") return null;
+      pary.push({ odp: x, wzor: y, rodzaj: r });
+    }
+    var gram = pary.filter(function (p) { return p.rodzaj === "koncowka" || p.rodzaj === "slowo"; });
+    if (!gram.length) return null;
+    return { kod: gram.some(function (p) { return p.rodzaj === "koncowka"; }) ? "koncowka" : "slowo_gram", pary: pary };
+  };
+
+  // Komunikat do błędów gramatycznych: dobra forma każdego złego słowa, potem drobne różnice w innych słowach.
+  O.opisBledowGram = function (bg) {
+    var cyt = function (p) { return "„" + p.wzor + "” (nie „" + p.odp + "”)"; };
+    var rodz = function (r) { return bg.pary.filter(function (p) { return p.rodzaj === r; }); };
+    var k = rodz("koncowka"), s = rodz("slowo"), l = rodz("literowka"), w = rodz("wielkosc");
+    return [
+      k.length ? (k.length > 1 ? "Złe końcówki: " : "Zła końcówka: ") + k.map(cyt).join(", ") + "." : null,
+      s.length ? s.map(function (p) { return "Tu jest „" + p.wzor + "”, nie „" + p.odp + "”."; }).join(" ") : null,
+      l.length ? "Literówka: " + l.map(function (p) { return "„" + p.wzor + "”"; }).join(", ") + "." : null,
+      w.length ? "Wielka i mała litera: " + w.map(function (p) { return "„" + p.wzor + "”"; }).join(", ") + "." : null
+    ].filter(Boolean).join(" ");
+  };
+
   O.ETYKIETY_POL = {
     en: "Angielski",
     infinitiv: "Infinitiv",
@@ -2494,6 +2592,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
         return wynik("regularna", "To forma regularna (-te). Ten czasownik ma nieregularne Präteritum.");
       }
     }
+    // od 1.9.1: inna końcówka albo inne słowo gramatyczne (dem/den, dass/das, einen/einem) to błąd gramatyczny, nie literówka
+    var bg = O.bledyGramatyczne(a, e);
+    if (bg) return wynik(bg.kod, O.opisBledowGram(bg));
     if (T.szkielet(a) === T.szkielet(e)) {
       return wynik("ablaut", "Zła samogłoska (ablaut): „" + T.samogloski(a).join("–") + "” zamiast „" + T.samogloski(e).join("–") + "”.");
     }
@@ -3622,6 +3723,66 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return true;
   };
 
+  // Jednorazowe zmiany planu wpisane w program (od 1.9.1), dla projektów wbudowanych, których dane już się nie zmienią
+  // (np. plik „.poliglota” u znajomych): {wbudowanyId: [{id, kolokwium (dzień kolokwium w projekcie), opis, plan}]}.
+  // Każda działa raz na projekt (p.zmianyProgramu), zmienia tylko podane klucze planu i nie rusza postępu. Gdy tego dnia
+  // była już w projekcie nauka, czeka do pierwszego uruchomienia w kolejnym dniu, przed nauką (plan dnia nie zmienia się
+  // w trakcie). Nowy projekt dostaje je od razu, bez komunikatu.
+  // 8.01: plan wyrównany na prośbę Aleksandra (26.12): luki do obu tekstów i część tłumaczeń z dodatkowych zadań
+  // w „Więcej zadań”, tabele i zadania do tekstów w stałych dniach, 26.12 bez zmian (minuty z symulacji dzień po dniu).
+  D.ZMIANY_PROGRAMU = {
+    "niemiecki-kolokwium-0801": [{
+      id: "0801-rowne-dni",
+      kolokwium: "2027-01-08",
+      opis: "Plan do 8.01 jest równiejszy: luki do obu tekstów i część tłumaczeń są teraz w „Więcej zadań” (Ćwiczenia), a tabele i zadania do tekstów są rozłożone na lżejsze dni. Codziennie zostaje tłumaczenie zdań i układanie zdań.",
+      plan: {
+        harmonogram: {
+            "2026-12-26": ["film:de-0801-01-nebensaetze", "gram:g-nebensaetze", "slowka:lex-eu-1", "zadania:zd-eu:5-8"],
+            "2026-12-27": ["film:de-0801-02-europaeisch", "slowka:lex-eu-2", "slowka:tab-eu:1-5", "zadania:zd-dual:1-3", "zadania:tl-eu:1-2"],
+            "2026-12-28": ["film:de-0801-03-praepositionen-1", "gram:g-praep-1", "zadania:eu-iii:1-3"],
+            "2026-12-29": ["film:de-0801-04-praepositionen-2", "gram:g-praep-2", "zadania:eu-iii:4-6"],
+            "2026-12-30": ["film:de-0801-05-adjektiv-1", "gram:g-adj-1", "slowka:lex-du-1", "zadania:zd-eu:9-9", "zadania:zd-dual:4-6"],
+            "2026-12-31": ["film:de-0801-06-duales", "slowka:lex-du-2", "slowka:tab-eu:6-10", "zadania:dual-a4:1-3"],
+            "2027-01-01": ["film:de-0801-07-wortfolge", "gram:g-wortfolge", "slowka:tab-eu:11-15", "slowka:tab-eu:16-20", "zadania:eu-ii:1-5"],
+            "2027-01-02": ["film:de-0801-08-adjektiv-2", "gram:g-adj-2", "slowka:tab-eu:21-25", "zadania:dual-a4:4-5"],
+            "2027-01-03": ["film:de-0801-09-infinitiv", "gram:g-infinitiv", "zadania:eu-ii:6-10", "zadania:tl-du:1-2"],
+            "2027-01-04": ["film:de-0801-10-indirekte-fragen", "gram:g-indirekte", "slowka:tab-eu:26-30", "zadania:tl-du:3-4"],
+            "2027-01-05": ["film:de-0801-11-adjektiv-3", "gram:g-adj-3", "zadania:zd-dual:7-9"]
+          },
+        wiecejZadan: ["zadania:lk-eu", "zadania:lk-du", "zadania:tl-eu:3-8", "zadania:tl-du:5-8"]
+      }
+    }]
+  };
+  function naukaDnia(p, teraz) {
+    var od = U.poczatekDnia(teraz);
+    if ((p.sesje || []).some(function (s) { return (s.koniec || s.start || 0) >= od; })) return true;
+    if ((p.symulacje || []).some(function (s) { return s.t >= od; })) return true;
+    var post = p.postep || {};
+    return Object.keys(post).some(function (id) { var st = post[id] && post[id].srs; return !!(st && st.ostatnio >= od); });
+  }
+  // nowy: projekt dodany właśnie teraz (bez komunikatu i bez czekania). Zwraca true, gdy coś zmieniła.
+  D.zmianyProgramu = function (p, teraz, nowy) {
+    if (!p || !p.wbudowanyId || !p.ustawienia) return false;
+    var lista = D.ZMIANY_PROGRAMU[p.wbudowanyId] || [], zrobione = Array.isArray(p.zmianyProgramu) ? p.zmianyProgramu : [], ostatnia = null;
+    teraz = teraz || Date.now();
+    lista.forEach(function (z) {
+      if (zrobione.indexOf(z.id) >= 0) return;
+      if (z.kolokwium && String((p.szablon && p.szablon.data) || "").slice(0, 10) !== z.kolokwium) return;
+      if (!nowy && naukaDnia(p, teraz)) return;
+      p.ustawienia.plan = p.ustawienia.plan || {};
+      for (var k in z.plan) p.ustawienia.plan[k] = U.klon(z.plan[k]);
+      zrobione = zrobione.concat([z.id]);
+      ostatnia = z;
+    });
+    if (!ostatnia) return false;
+    p.zmianyProgramu = zrobione;
+    if (!nowy) {
+      p.ustawieniaT = teraz;
+      if (ostatnia.opis) p.zmienionyPlan = { opis: ostatnia.opis, t: teraz };
+    }
+    return true;
+  };
+
   // Nowsza wersja szablonu w danych (np. nowy format kartkówki od nauczycielki) zmienia pytanie i pola, resztę zostawia.
   D.migrujSzablon = function (p) {
     if (!p.szablon) return;
@@ -3808,6 +3969,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
       if (st.przejmijPostepZ) D.przejmijPostep(stan, p, st.przejmijPostepZ, teraz);
       D.zastosujUstawieniaStartowe(p, st);
       p.wersjaUstawien = D.najnowszaWersjaUstawien(st);
+      D.zmianyProgramu(p, teraz, true);
       stan.projekty.push(p);
       if (Array.isArray(st.archiwizuj) && st.archiwizuj.length) doArchiwum.push({ p: p, lista: st.archiwizuj });
     });
@@ -3899,6 +4061,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
       if (!p.szablon) p.szablon = D.domyslnySzablon(D.definicja(p));
       D.migrujSzablon(p);
       D.aktualizujUstawienia(p, teraz);
+      D.zmianyProgramu(p, teraz);
     });
     var wynik = D.uzupelnijWbudowane(stan, teraz);
     // trofea (od 1.7.0): zdobyte wcześniej zapisane po cichu, z datą z danych (DT.trofea.uzupelnij)
@@ -4322,8 +4485,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return slowa.length > 1 ? slowa.slice(0, -1).join(", ") + " i " + slowa[slowa.length - 1] : slowa[0] || "";
   }
 
-  // Zdanie pod powitaniem na banerze Dziś: ile minut i co po kolei.
-  P.zdanieDnia = function (projekt, sc) {
+  // Zdanie pod powitaniem na banerze Dziś: ile minut i co po kolei. Kolokwium: minuty w pełnych piątkach, a dzis (opcjonalnie)
+  // to minuty dzisiejszego planu z prognozy (P.prognozaKolokwium), te same przez cały dzień i te same co w Postępach.
+  P.zdanieDnia = function (projekt, sc, dzis) {
     var D = DT.dane, kol = D.czyKolokwium(projekt), slowka = D.czySlowka(projekt), q = sc.q;
     if (q.tryb === "poranek" && q.ids.length) {
       return "Krótka powtórka " + (kol ? U.liczba(q.ids.length, "najsłabszej pozycji", "najsłabszych pozycji", "najsłabszych pozycji")
@@ -4341,7 +4505,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
       var pr = sc.przystanki[1];
       return pr && !pr.zrobiony ? t + (s.zrobiony ? " Została próbna kartkówka." : " Potem próbna kartkówka.") : t;
     }
-    var poczatek = sc.zrobione ? "Zostało ok. " + sc.zostalo + " min z " + sc.minuty + ". " : "Dziś ok. " + sc.minuty + " min. ";
+    var razem = P.okolo5(Math.max(liczbaOk(dzis) ? dzis : sc.minuty, sc.zostalo));
+    var poczatek = sc.zrobione ? "Zostało ok. " + P.okolo5(sc.zostalo) + " min z " + razem + ". " : "Dziś ok. " + razem + " min. ";
     if (zostale.length === 1) return poczatek + (sc.zrobione ? "Na koniec: " : "Plan: ") + wyliczenie(zostale) + ".";
     return poczatek + (sc.zrobione ? "Teraz " : "Najpierw ") + wyliczenie(zostale.slice(0, 1)) + ", potem " + wyliczenie(zostale.slice(1)) + ".";
   };
@@ -4425,6 +4590,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
     }
     return szukaj(wynik, 0);
   };
+  // Błąd gramatyczny w wyniku (od 1.9.1): zła końcówka albo złe słowo gramatyczne. Taka odpowiedź nie daje części
+  // ziarenek ani połowy punktu, nawet gdy inne formy karty są dobrze.
+  P.bladGramatyczny = function (wynik) { return P.maBlad(wynik, "koncowka") || P.maBlad(wynik, "slowo_gram"); };
 
   // Nastrój papugi po odpowiedzi. r: {ok, podpowiedz, pomocniczy, prawie, czesciowo, ocena}, zysk: Z.podglad (albo null).
   // brawo: co 5. dobra z rzędu; oczko: dobrze z podpowiedzią; radosc: dobrze; palec: zły posiłkowy;
@@ -4449,11 +4617,144 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return m < 20 ? 1 : m < 35 ? 2 : m < 50 ? 3 : 4;
   };
 
-  // Minuty planu w kolejnych dniach, od jutra do dnia przed terminem ({klucz: minuty}): cel dnia z ustawień planu
-  // (z lżejszym okresem do plan.lekkoDo), ten sam, który w danym dniu pokaże chip „Cel dnia”. Bez przyszłego terminu: {}.
-  P.planDni = function (projekt, teraz) {
+  // ---------- prognoza minut do kolokwium (od 1.9.1) ----------
+  // Ile minut zajmie plan dnia w kolejnych dniach: symulacja dzień po dniu, a nie szacunek z planu dni (DT.kolokwium.plan
+  // liczy powtórki ostrożnie, z błędami, i zawyża minuty). Planu dni to nie zmienia, liczy tylko minuty na ekranach.
+
+  // Minuty w pełnych piątkach („ok. 35 min”); co najmniej 5, gdy jest cokolwiek.
+  P.okolo5 = function (m) { return m > 0 ? Math.max(5, Math.round(m / 5) * 5) : 0; };
+
+  // Plan dnia zrobiony na kopii projektu (do symulacji), wszystko dobrze: odcinki obejrzane, tematy z zadaniami, teksty
+  // i wypowiedzi, słówka i zadania z kolejki (pozycja w krokach nauki wraca w tej samej sesji, jak w treningu), próbne
+  // kolokwium. sc: ścieżka dnia (P.sciezka), filmy: postęp oglądania w symulacji, los: losowanie próbnego kolokwium.
+  function zrobPlanDnia(p, sc, t, filmy, los) {
+    var D = DT.dane, K = DT.kolokwium, tau = t;
+    var ocen = function (id, tryb) { D.zapiszOcene(p, id, 3, tau, tryb, true); };
+    var dzien = sc.plan && sc.plan.dni && sc.plan.dni[0];
+    (dzien ? dzien.bloki : []).forEach(function (b) {
+      if (b.zrobione) return;
+      if (b.typ === "film") filmy[b.id] = { poz: 0, t: tau, koniec: tau };
+      else if (b.typ === "gram") {
+        K.gramWPlanie(p, b.id).forEach(function (z) { ocen(z.id, "sesja"); tau += 40 * 1000; });
+        K.oznacz(p, { typ: "gram", id: b.id }, tau);
+      } else if (b.typ === "tekst" || b.typ === "wyp") K.oznacz(p, { typ: b.typ, id: b.id }, tau);
+      else if (b.typ === "nauka" || b.typ === "rano") {
+        var kolejka = sc.q.ids.slice();
+        for (var n = 0; kolejka.length && n < 5000; n++) {
+          var id = kolejka.shift();
+          ocen(id, "sesja");
+          kolejka = DT.plan.wstawPonownie(kolejka, id, p.postep[id] && p.postep[id].srs, tau, p.ustawienia.plan);
+          tau += 45 * 1000;
+        }
+      } else if (b.typ === "probne") {
+        var uklad = Object.assign(K.domyslnyUklad(D.jezyk(p)), (p.szablon && p.szablon.kolokwium) || {}), ids = [];
+        K.ulozProbne(p, uklad, los).forEach(function (c) { (c.ids || []).forEach(function (x) { ids.push(x); }); });
+        ids.forEach(function (x) { ocen(x, "kolokwium"); });
+        (p.symulacje = p.symulacje || []).push({ t: tau, tryb: "kolokwium", punkty: 1, max: 1, czesci: [], ids: ids });
+      }
+      tau += (b.min || 0) * U.MIN;
+    });
+  }
+
+  // Symulacja dzień po dniu na kopii projektu: każdego dnia ścieżka z ekranu Dziś (P.sciezka) i jej minuty, potem cały plan
+  // dnia zrobiony (powtórki kolejnych dni liczone przy założeniu, że plan jest robiony). Dziś od teraz (sc: ścieżka na teraz,
+  // opcjonalnie), kolejne dni od 9:00, w dniu kolokwium rozgrzewka przed nim. Postęp oglądania i ziarenka aplikacji zostają
+  // bez zmian (podmiana tylko na czas liczenia). Wynik: [{klucz, t, doE, minuty}] od dziś do dnia kolokwium albo null.
+  P.symulujDni = function (projekt, teraz, sc) {
+    var D = DT.dane, K = DT.kolokwium, E = D.kartkowka(projekt);
+    if (!K || !D.czyKolokwium(projekt) || !E || E <= teraz) return null;
+    var kopia = JSON.parse(JSON.stringify(projekt));
+    var filmy = JSON.parse(JSON.stringify(K.postepFilmow() || {}));
+    var stareFilmy = K.postepFilmow, starePo = D.poOdpowiedzi;
+    var a = 7;
+    var los = function () { a = (a * 16807) % 2147483647; return a / 2147483647; };
+    K.postepFilmow = function () { return filmy; };
+    D.poOdpowiedzi = null;
+    try {
+      var wynik = [], d0 = new Date(U.poczatekDnia(teraz)), kE = U.kluczDnia(E);
+      for (var i = 0; i < 400; i++) {
+        var t = i === 0 ? teraz : new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + i, 9).getTime();
+        var klucz = U.kluczDnia(t);
+        if (i > 0 && klucz === kE) t = Math.max(U.poczatekDnia(E), Math.min(t, E - 30 * U.MIN));
+        if (t >= E) break;
+        var s = i === 0 && sc ? sc : P.sciezka(kopia, t);
+        wynik.push({ klucz: klucz, t: t, doE: U.roznicaDni(t, E), minuty: s.minuty });
+        if (klucz === kE) break;
+        zrobPlanDnia(kopia, s, t, filmy, los);
+      }
+      return wynik;
+    } finally {
+      K.postepFilmow = stareFilmy;
+      D.poOdpowiedzi = starePo;
+    }
+  };
+
+  // Pamięć prognozy: liczona raz dziennie na projekt i trzymana do końca dnia. Liczy się od nowa, gdy zmienią się ustawienia,
+  // materiał albo nauka sprzed dzisiejszego dnia (wczytana kopia, połączenie z drugim urządzeniem); dzisiejsza nauka jej nie
+  // zmienia, więc „Dziś ok. 35 min” zostaje takie samo przez cały dzień. Aplikacja podłącza tu localStorage (47-magazyn.js:
+  // {czytaj(id), zapisz(id, wpis)}), bez tego tylko w pamięci.
+  var pamiecPrognozy = {};
+  P.magazynPrognozy = {
+    czytaj: function (id) { return pamiecPrognozy[id] || null; },
+    zapisz: function (id, wpis) { pamiecPrognozy[id] = wpis; }
+  };
+  P.wyczyscPrognoze = function () { pamiecPrognozy = {}; };
+  function podpisPrognozy(projekt, teraz) {
+    var D = DT.dane, d0 = U.poczatekDnia(teraz), nauczone = 0, wpisy = 0, ostatni = 0;
+    var postep = obiekt(projekt.postep) ? projekt.postep : {};
+    Object.keys(postep).forEach(function (id) {
+      var p = postep[id], st = p && p.srs;
+      if (st && st.pierwszaNauka && st.pierwszaNauka < d0) nauczone++;
+      ((p && p.historia) || []).forEach(function (x) { if (x && x.t < d0) { wpisy++; if (x.t > ostatni) ostatni = x.t; } });
+    });
+    var s = obiekt(projekt.kolokwium) ? projekt.kolokwium : {}, zrobione = 0;
+    ["gram", "etapy"].forEach(function (k) { Object.keys(s[k] || {}).forEach(function (id) { if (s[k][id] < d0) zrobione++; }); });
+    Object.keys(s.wyp || {}).forEach(function (id) { if (s.wyp[id] && s.wyp[id].gotowe < d0) zrobione++; });
+    var f = DT.kolokwium.postepFilmow() || {}, filmy = 0;
+    Object.keys(f).forEach(function (id) { if (f[id] && f[id].koniec && f[id].koniec < d0) filmy++; });
+    var probne = (projekt.symulacje || []).filter(function (x) { return x && x.t < d0; }).length;
+    var u = projekt.ustawienia || {};
+    return [DT.wersja, D.kartkowka(projekt), JSON.stringify(u.plan || {}), JSON.stringify(u.srs || {}), JSON.stringify(projekt.szablon || {}),
+      D.karty(projekt).length, D.zadania(projekt).length, nauczone, wpisy, ostatni, zrobione, filmy, probne].join("|");
+  }
+  // Minuty sesji planu dnia zrobionych dziś (gdy prognoza liczy się od nowa w środku dnia, np. po zmianie ustawień).
+  function minutySesjiDzis(projekt, teraz) {
+    var k = U.kluczDnia(teraz), sek = 0;
+    (projekt.sesje || []).forEach(function (s) { if (s && s.tryb === "dzien" && s.start && U.kluczDnia(s.start) === k && liczbaOk(s.sekundy)) sek += s.sekundy; });
+    return Math.round(sek / 60);
+  }
+
+  // Prognoza minut do kolokwium (P.symulujDni, raz dziennie): {dzis (minuty dzisiejszego planu), dni: [{klucz, t, doE,
+  // minuty}] od jutra do dnia kolokwium, srednia (dni od jutra do dnia przed kolokwium, bez zaokrąglenia; null bez takich
+  // dni)} albo null (bez kolokwium w przyszłości). sc: wynik P.sciezka na teraz (opcjonalnie).
+  P.prognozaKolokwium = function (projekt, teraz, sc) {
+    var D = DT.dane, E = D.kartkowka(projekt);
+    if (!DT.kolokwium || !D.czyKolokwium(projekt) || !E || E <= teraz) return null;
+    var klucz = U.kluczDnia(teraz), podpis = podpisPrognozy(projekt, teraz), wpis = null;
+    try { wpis = P.magazynPrognozy.czytaj(projekt.id); } catch (e) { wpis = null; }
+    if (!obiekt(wpis) || wpis.klucz !== klucz || wpis.podpis !== podpis || !Array.isArray(wpis.dni) || !liczbaOk(wpis.dzis)) {
+      var dni = P.symulujDni(projekt, teraz, sc || P.sciezka(projekt, teraz));
+      if (!dni || !dni.length) return null;
+      wpis = { klucz: klucz, podpis: podpis, liczono: teraz, dzis: dni[0].minuty + minutySesjiDzis(projekt, teraz),
+        dni: dni.slice(1).map(function (d) { return { klucz: d.klucz, t: d.t, doE: d.doE, minuty: d.minuty }; }) };
+      try { P.magazynPrognozy.zapisz(projekt.id, wpis); } catch (e) { /* bez zapisu: policzy się przy następnym wejściu */ }
+    }
+    var przed = wpis.dni.filter(function (d) { return d.doE > 0; });
+    return { dzis: wpis.dzis, dni: wpis.dni,
+      srednia: przed.length ? przed.reduce(function (a, d) { return a + d.minuty; }, 0) / przed.length : null };
+  };
+
+  // Minuty planu w kolejnych dniach do terminu (kalendarz Postępów), od jutra do dnia przed terminem ({klucz: minuty}).
+  // Kolokwium: z prognozy (P.prognozaKolokwium), inne projekty: cel dnia z ustawień planu (z lżejszym okresem do
+  // plan.lekkoDo), ten sam, który w danym dniu pokaże chip „Cel dnia”. Bez przyszłego terminu: {}. sc: wynik P.sciezka.
+  P.planDni = function (projekt, teraz, sc) {
     var w = {}, termin = DT.dane.kartkowka(projekt);
     if (!termin || termin <= teraz) return w;
+    var pr = DT.dane.czyKolokwium(projekt) ? P.prognozaKolokwium(projekt, teraz, sc) : null;
+    if (pr) {
+      pr.dni.forEach(function (d) { if (d.doE > 0) w[d.klucz] = d.minuty; });
+      return w;
+    }
     var d = new Date(teraz), kT = U.kluczDnia(termin);
     for (var i = 1; i <= 400; i++) {
       var t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, 12).getTime(), k = U.kluczDnia(t);
@@ -4522,7 +4823,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
   // Ramka z papugą w birecie: ile dni do terminu i plan minut dziennie (średnia dni planu, co 5 minut; okres lekki osobno).
   // Wynik: {glowny, plan}.
-  P.planNaPostepach = function (projekt, teraz, planDni) {
+  P.planNaPostepach = function (projekt, teraz, planDni, sc) {
     var D = DT.dane, kol = D.czyKolokwium(projekt), termin = D.kartkowka(projekt), co = kol ? "kolokwium" : "kartkówki";
     var Co = kol ? "Kolokwium" : "Kartkówka";
     var cel = P.celDnia(projekt, teraz);
@@ -4531,7 +4832,16 @@ var DT = typeof DT !== "undefined" ? DT : {};
     var dni = U.roznicaDni(teraz, termin);
     var glowny = dni === 0 ? Co + " dziś!" : dni === 1 ? Co + " jutro!" : "Do " + co + " " + U.liczba(dni, "dzień", "dni", "dni") + ".";
     if (dni <= 1) return { glowny: glowny, plan: dni === 0 ? "Rano krótka rozgrzewka: najsłabsze słówka. Powodzenia!" : "Dziś powtórka najsłabszych i wcześnie spać." };
-    var plan = planDni || P.planDni(projekt, teraz), dzis = U.kluczDnia(teraz), kT = U.kluczDnia(termin);
+    // kolokwium (od 1.9.1): minuty z prognozy dzień po dniu, te same co na ekranie Dziś („Dziś ok. 35 min”), i średnia
+    // kolejnych dni, w pełnych piątkach
+    var pr = kol ? P.prognozaKolokwium(projekt, teraz, sc) : null;
+    if (pr && pr.srednia != null) {
+      sc = sc || P.sciezka(projekt, teraz);
+      var zrobiony = sc.przystanki.length > 0 && sc.teraz < 0 && sc.zrobione > 0;
+      return { glowny: glowny, plan: (zrobiony ? "Dziś plan zrobiony" : "Dziś ok. " + P.okolo5(pr.dzis) + " min") +
+        ", do kolokwium średnio ok. " + P.okolo5(pr.srednia) + " min dziennie." };
+    }
+    var plan = planDni || P.planDni(projekt, teraz, sc), dzis = U.kluczDnia(teraz), kT = U.kluczDnia(termin);
     var pl = (projekt.ustawienia && projekt.ustawienia.plan) || {}, lekko = U.zLokalnej(pl.lekkoDo);
     var zwykle = [], lekkie = [];
     for (var i = 1; i < dni; i++) {
@@ -5858,7 +6168,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     // ustawienia i szablon: zmienione później (czas zmiany z ekranu Ustawienia), a bez niego z nowszego zapisu
     var ua = a.ustawieniaT || 0, ub = b.ustawieniaT || 0;
     var zUstawien = ua !== ub ? (ub > ua ? b : a) : nowszy;
-    ["ustawienia", "szablon", "ustawieniaT", "wersjaUstawien"].forEach(function (k) { if (zUstawien[k] !== undefined) p[k] = zUstawien[k]; });
+    ["ustawienia", "szablon", "ustawieniaT", "wersjaUstawien", "zmianyProgramu"].forEach(function (k) { if (zUstawien[k] !== undefined) p[k] = zUstawien[k]; });
 
     var pa = a.postep || {}, pb = b.postep || {};
     p.postep = {};
@@ -6258,6 +6568,28 @@ var DT = typeof DT !== "undefined" ? DT : {};
       return poprawneWbudowane(l) ? l : [];
     } catch (e) { return []; }
   };
+
+  // Prognoza minut do kolokwium (DT.postepy.prognozaKolokwium, od 1.9.1), liczona raz dziennie: pod osobnym kluczem,
+  // {id projektu: wpis}. To tylko wynik liczenia (policzy się od nowa), więc nie trafia do kopii ani do synchronizacji.
+  M.KLUCZ_PROGNOZY = "deutsch-trener/prognoza/v1";
+  if (DT.postepy && DT.postepy.magazynPrognozy && ls()) {
+    var wPamieci = DT.postepy.magazynPrognozy;
+    var wszystkie = function () {
+      var w = JSON.parse(ls().getItem(M.KLUCZ_PROGNOZY) || "null");
+      return w && typeof w === "object" && !Array.isArray(w) ? w : {};
+    };
+    DT.postepy.magazynPrognozy = {
+      czytaj: function (id) {
+        var m = wPamieci.czytaj(id);
+        if (m) return m;
+        try { return wszystkie()[id] || null; } catch (e) { return null; }
+      },
+      zapisz: function (id, wpis) {
+        wPamieci.zapisz(id, wpis);
+        try { var w = wszystkie(); w[id] = wpis; ls().setItem(M.KLUCZ_PROGNOZY, JSON.stringify(w)); } catch (e) { /* zostaje w pamięci */ }
+      }
+    };
+  }
 
   DT.magazyn = M;
 })(DT);
@@ -7731,7 +8063,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
   // Zdanie (tłumaczenie, przekształcenie, ułożone zdanie): zgodne z jednym ze wzorów = dobrze; różnica tylko
   // w przecinkach = dobrze z uwagą; inaczej najbliższy wzór, krótka diagnoza i informacja, czy to drobny błąd.
-  K.sprawdzZdanie = function (wzory, odp, ust) {
+  // jezyk (od 1.9.1): „en” wyłącza sprawdzanie końcówek i słów gramatycznych (tylko niemiecki).
+  K.sprawdzZdanie = function (wzory, odp, ust, jezyk) {
     ust = O.ustawienia(ust);
     wzory = (wzory || []).filter(Boolean);
     var a = K.normalizuj(odp);
@@ -7753,10 +8086,14 @@ var DT = typeof DT !== "undefined" ? DT : {};
       return wyn;
     }
     wyn.drobny = best.d <= Math.max(2, Math.round(best.kw.length * 0.04));
+    // od 1.9.1: ta sama liczba słów, a różnią się końcówki albo słowa gramatyczne (dem/den, dass/das) = błąd gramatyczny:
+    // zadanie jest złe bez samooceny (bez połowy punktów i ziarenek), komunikat podaje dobre formy
+    var bg = jezyk === "en" ? null : O.bledyGramatyczne(ka, best.kw);
     if (ka.toLowerCase() === best.kw.toLowerCase()) wyn.komunikat = "Wielkość liter: rzeczowniki i początek zdania piszemy wielką literą.";
     else if (T.bezUmlautow(ka) === T.bezUmlautow(best.kw)) wyn.komunikat = "Umlauty (ä, ö, ü).";
     else if (T.bezEszett(ka) === T.bezEszett(best.kw)) wyn.komunikat = "ß albo ss.";
     else if (ka.split(" ").slice().sort().join(" ") === best.kw.split(" ").slice().sort().join(" ")) wyn.komunikat = "Te same słowa, ale inna kolejność (szyk zdania).";
+    else if (bg) { wyn.gramatyka = true; wyn.drobny = false; wyn.kod = bg.kod; wyn.komunikat = O.opisBledowGram(bg); }
     else wyn.komunikat = wyn.drobny ? "Drobna różnica względem wzoru." : "Inaczej niż we wzorze.";
     return wyn;
   };
@@ -7780,25 +8117,55 @@ var DT = typeof DT !== "undefined" ? DT : {};
     });
   };
 
+  // Luka przyklejona do słowa („klein___”, „d___ Zug”): wpisuje się w nią samą końcówkę. Wynik: {rdzen, ogon}
+  // (litery tuż przed luką i tuż po niej) albo null.
+  K.lukaKoncowki = function (tekst, i) {
+    var cz = String(tekst == null ? "" : tekst).split(/_{2,}/);
+    if (i < 0 || i >= cz.length - 1) return null;
+    var przed = /[A-Za-zÄÖÜäöüß]+$/.exec(cz[i]);
+    if (!przed) return null;
+    var po = /^[A-Za-zÄÖÜäöüß]+/.exec(cz[i + 1]);
+    return { rdzen: przed[0], ogon: po ? po[0] : "" };
+  };
+
   // Luki: każda osobno, ściśle (jak słówka). Pusty wariant („∅” w danych) = w tej luce nic nie dopisujesz.
   // jezyk: „de” (domyślnie) albo „en” (porównanie po angielsku: bez kropki na końcu, wielkość liter wg ustawień).
+  // Od 1.9.1: zła odpowiedź w luce na końcówkę to zawsze „Zła końcówka” z dobrą formą całego słowa (nie „literówka”);
+  // wynik luki na końcówkę ma też rdzen i ogon (do pokazania całego słowa).
   K.sprawdzLuki = function (zad, odpowiedzi, ust, jezyk) {
     ust = O.ustawienia(ust);
     jezyk = jezyk || "de";
     odpowiedzi = odpowiedzi || [];
     var luki = zad.luki.map(function (dobre, i) {
-      var odp = String(odpowiedzi[i] == null ? "" : odpowiedzi[i]).trim();
-      var pustaOk = dobre.indexOf("") >= 0;
-      var formy = dobre.filter(Boolean).map(function (f) { return { forma: f }; });
-      if (!odp) return { ok: pustaOk, pusta: !pustaOk, formy: formy, pustaOk: pustaOk, komunikat: pustaOk ? "" : "Brak odpowiedzi." };
-      if (!formy.length) return { ok: false, formy: formy, pustaOk: true, kod: "zbedne", komunikat: "W tej luce nic nie dopisujemy.", czesci: [{ tekst: odp, ok: false }] };
-      var w = O.sprawdzPole(formy, odp, ust, { jezyk: jezyk });
-      w.pustaOk = pustaOk;
+      var kon = jezyk === "en" ? null : K.lukaKoncowki(zad.tekst, i);
+      var w = sprawdzLuke(dobre, String(odpowiedzi[i] == null ? "" : odpowiedzi[i]).trim(), ust, jezyk);
+      if (!kon) return w;
+      w.rdzen = kon.rdzen; w.ogon = kon.ogon;
+      var cale = function (x) { return kon.rdzen + x + kon.ogon; };
+      (w.czesci || []).forEach(function (c) {
+        if (c.ok || w.kod === "zbedne") return;
+        var wz = c.wzor || (w.formy[0] ? w.formy[0].forma : "");
+        c.wzor = wz;
+        if (T.klucz(c.tekst, true) === T.klucz(cale(wz), true)) { c.kod = "cale_slowo"; c.opis = "Wpisz samą końcówkę: „" + wz + "” (całe słowo: „" + cale(wz) + "”)."; }
+        else { c.kod = "koncowka"; c.opis = "Zła końcówka: „" + cale(wz) + "” (nie „" + cale(c.tekst) + "”)."; }
+      });
+      var pierwszy = (w.czesci || []).filter(function (c) { return !c.ok; })[0];
+      if (!w.ok && pierwszy && pierwszy.opis && w.kod !== "zbedne") w.komunikat = pierwszy.opis;
       return w;
     });
     var ok = luki.filter(function (l) { return l.ok; }).length;
     return { ok: ok === luki.length, punkty: ok, max: luki.length, luki: luki };
   };
+
+  function sprawdzLuke(dobre, odp, ust, jezyk) {
+    var pustaOk = dobre.indexOf("") >= 0;
+    var formy = dobre.filter(Boolean).map(function (f) { return { forma: f }; });
+    if (!odp) return { ok: pustaOk, pusta: !pustaOk, formy: formy, pustaOk: pustaOk, komunikat: pustaOk ? "" : "Brak odpowiedzi." };
+    if (!formy.length) return { ok: false, formy: formy, pustaOk: true, kod: "zbedne", komunikat: "W tej luce nic nie dopisujemy.", czesci: [{ tekst: odp, ok: false }] };
+    var w = O.sprawdzPole(formy, odp, ust, { jezyk: jezyk });
+    w.pustaOk = pustaOk;
+    return w;
+  }
 
   // Zadanie ułożone z kafelków: słowa wzoru (bez kropki na końcu), wymieszane inaczej niż we wzorze.
   K.kafelki = function (zad, los) {
@@ -7950,13 +8317,50 @@ var DT = typeof DT !== "undefined" ? DT : {};
   // zwykłych terminów.
   // Wynik: {filmy: {id: dzień}, material: {"gram:ID": dzień}, elementy: {id karty albo zadania: dzień}, zalegle: {id: dzień}}.
   K.ZALEGLE_DNI = 6;
+  // Karty albo zadania wpisu „slowka:GRUPA[:1-10]” (kolejne karty grupy) albo „zadania:GRUPA[:1-3]” (numery zadań w grupie):
+  // lista id (harmonogram, plan.wiecejZadan). pam: {} na listy kart i zadań projektu.
+  function idyWpisu(projekt, rodzaj, reszta, pam) {
+    var m = /^(.+?)(?::(\d+)-(\d+))?$/.exec(reszta), od = m[2] ? +m[2] : null, doN = m[3] ? +m[3] : null, nr = 0, wynik = [];
+    if (rodzaj === "slowka") {
+      pam.karty = pam.karty || DT.dane.karty(projekt);
+      pam.karty.forEach(function (k) {
+        if ((k.podgrupy || []).indexOf(m[1]) < 0) return;
+        nr++;
+        if (od != null && (nr < od || nr > doN)) return;
+        wynik.push(k.id);
+      });
+    } else if (rodzaj === "zadania") {
+      pam.zad = pam.zad || DT.dane.zadania(projekt);
+      pam.zad.forEach(function (z) {
+        if (z.grupa !== m[1]) return;
+        nr++;
+        var n = /:(\d+)$/.exec(z.id);
+        n = n ? +n[1] : nr;
+        if (od != null && (n < od || n > doN)) return;
+        wynik.push(z.id);
+      });
+    }
+    return wynik;
+  }
+  // Przeniesione do „Więcej zadań” (plan.wiecejZadan, od 1.9.1): wpisy jak w harmonogramie („zadania:GRUPA”,
+  // „zadania:GRUPA:1-3”, „slowka:GRUPA:1-10”). Nowe nie wchodzą do planu dnia: są w „Więcej zadań” w Ćwiczeniach
+  // (dodatek bez terminu), a zadania jak dotąd także w próbnym kolokwium; poznane mają zwykłe powtórki. Wynik: {id: true}.
+  K.wiecejZadan = function (projekt) {
+    var pl = (projekt && projekt.ustawienia && projekt.ustawienia.plan) || {}, w = {}, pam = {};
+    (Array.isArray(pl.wiecejZadan) ? pl.wiecejZadan : []).forEach(function (wpis) {
+      if (typeof wpis !== "string") return;
+      var i = wpis.indexOf(":"), reszta = i > 0 ? wpis.slice(i + 1).trim() : "";
+      if (reszta) idyWpisu(projekt, wpis.slice(0, i), reszta, pam).forEach(function (id) { w[id] = true; });
+    });
+    return w;
+  };
   K.harmonogram = function (projekt) {
     var pl = (projekt && projekt.ustawienia && projekt.ustawienia.plan) || {};
     var hm = pl.harmonogram;
     var w = { filmy: {}, material: {}, elementy: {}, zalegle: {} };
     K.filmy(projekt).forEach(function (f) { if (DZIEN_RE.test(f.dzien || "")) w.filmy[f.id] = f.dzien; });
     if (!hm || typeof hm !== "object" || Array.isArray(hm)) return w;
-    var karty = null, zad = null, filmyH = {};
+    var pam = {}, filmyH = {};
     var najwczesniej = function (mapa, id, d) { if (!mapa[id] || d < mapa[id]) mapa[id] = d; };
     Object.keys(hm).sort().forEach(function (d) {
       if (!DZIEN_RE.test(d) || !Array.isArray(hm[d])) return;
@@ -7968,27 +8372,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
         if (!reszta) return;
         if (rodzaj === "film") najwczesniej(filmyH, reszta, d);
         else if (rodzaj === "gram" || rodzaj === "tekst" || rodzaj === "wyp") najwczesniej(w.material, rodzaj + ":" + reszta, d);
-        else if (rodzaj === "slowka") {
-          var ms = /^(.+?)(?::(\d+)-(\d+))?$/.exec(reszta), nrK = 0;
-          karty = karty || DT.dane.karty(projekt);
-          karty.forEach(function (k) {
-            if ((k.podgrupy || []).indexOf(ms[1]) < 0) return;
-            nrK++;
-            if (ms[2] && (nrK < +ms[2] || nrK > +ms[3])) return;
-            najwczesniej(w.elementy, k.id, d);
-          });
-        } else if (rodzaj === "zadania") {
-          var m = /^(.+?)(?::(\d+)-(\d+))?$/.exec(reszta);
-          var grupa = m[1], od = m[2] ? +m[2] : null, doN = m[3] ? +m[3] : null, nr = 0;
-          zad = zad || DT.dane.zadania(projekt);
-          zad.forEach(function (z) {
-            if (z.grupa !== grupa) return;
-            nr++;
-            var n = /:(\d+)$/.exec(z.id);
-            n = n ? +n[1] : nr;
-            if (od != null && (n < od || n > doN)) return;
-            najwczesniej(w.elementy, z.id, d);
-          });
+        else if (rodzaj === "slowka" || rodzaj === "zadania") {
+          idyWpisu(projekt, rodzaj, reszta, pam).forEach(function (id) { najwczesniej(w.elementy, id, d); });
         }
       });
     });
@@ -8040,6 +8425,14 @@ var DT = typeof DT !== "undefined" ? DT : {};
     var E = DT.dane.kartkowka(projekt);
     if (!E || !(E > teraz)) return w;
     var dzis = U.poczatekDnia(teraz), kluczDzis = U.kluczDnia(teraz);
+    var nowaRano = function (st) { return !st || st.stan === "nowa" || st.pierwszaNauka >= dzis; };
+    // przeniesione do „Więcej zadań” (plan.wiecejZadan): nowe na początku dnia są poza planem, bez stałego dnia
+    w.przeniesione = {};
+    Object.keys(K.wiecejZadan(projekt)).forEach(function (id) {
+      if (!nowaRano(projekt.postep[id] && projekt.postep[id].srs)) return;
+      w.odlozone[id] = w.przeniesione[id] = true;
+      delete w.elementy[id];
+    });
     var ostatni = null;
     [harm.filmy, harm.material, harm.elementy].forEach(function (m) { for (var k in m) if (!ostatni || m[k] > ostatni) ostatni = m[k]; });
     if (!ostatni) return w;
@@ -8067,10 +8460,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
       if (!x || (zr && zr < dzis)) return;
       var p = paczka(d); p.material.push(k); p.minMat += x.min;
     });
-    var nowaRano = function (st) { return !st || st.stan === "nowa" || st.pierwszaNauka >= dzis; };
     K.elementyNauki(projekt, projekt.szablon && projekt.szablon.podgrupy).forEach(function (e) {
       var d = harm.elementy[e.id];
-      if (!d || d >= kluczDzis) return;
+      if (!d || d >= kluczDzis || w.przeniesione[e.id]) return;
       var pp = projekt.postep[e.id], st = pp && pp.srs, sek;
       // nowa na początku dnia albo poznana, której od stałego dnia nie było (powtórka odświeżająca)
       if (nowaRano(st)) sek = K.sekundy(e, true, plU);
@@ -8110,7 +8502,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     };
     if (okno.length) {
       var wPaczce = {};
-      baza = { filmy: {}, material: {}, elementy: {}, zalegle: harm.zalegle, odlozone: {}, pominiete: {} };
+      baza = { filmy: {}, material: {}, elementy: {}, zalegle: harm.zalegle, odlozone: Object.assign({}, w.przeniesione), pominiete: {} };
       zalegle.forEach(function (d) {
         var p = paczki[d];
         p.filmy.forEach(function (id) { wPaczce["film:" + id] = true; });
@@ -8120,7 +8512,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
       Object.keys(w.filmy).forEach(function (id) { if (wPaczce["film:" + id]) baza.pominiete["film:" + id] = true; else baza.filmy[id] = w.filmy[id]; });
       Object.keys(w.pominiete).forEach(function (k) { baza.pominiete[k] = true; });
       Object.keys(harm.material).forEach(function (k) { if (wPaczce[k]) baza.pominiete[k] = true; else baza.material[k] = harm.material[k]; });
-      Object.keys(harm.elementy).forEach(function (id) { if (wPaczce["el:" + id]) bez[id] = true; else baza.elementy[id] = harm.elementy[id]; });
+      Object.keys(harm.elementy).forEach(function (id) { if (wPaczce["el:" + id]) bez[id] = true; else if (!w.przeniesione[id]) baza.elementy[id] = harm.elementy[id]; });
     }
     var zajete = liczZajete(null);
     var podniesiony = plU.limitZaleglych > 0 ? +plU.limitZaleglych : K.LIMIT_ZALEGLYCH;
@@ -8214,7 +8606,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
       var u = uloz(), najl = { o: ocena(u.prz, 0), u: u, odl: [], zaj: zajete };
       if (!doPoprawy(najl.o)) return najl;
       if (!wolne) wolne = K.elementyNauki(projekt, projekt.szablon && projekt.szablon.podgrupy).filter(function (e) {
-        return !harm.elementy[e.id] && !bez[e.id] && nowaRano(projekt.postep[e.id] && projekt.postep[e.id].srs);
+        return !harm.elementy[e.id] && !bez[e.id] && !w.odlozone[e.id] && nowaRano(projekt.postep[e.id] && projekt.postep[e.id].srs);
       });
       for (var ile = 10; doPoprawy(najl.o) && ile < wolne.length + 10; ile += 10) {
         var odlW = wolne.slice(Math.max(0, wolne.length - ile)), bezW = {};
@@ -8900,8 +9292,10 @@ var DT = typeof DT !== "undefined" ? DT : {};
   K.pozaPlanem = function (projekt, rozklad) {
     var wynik = [];
     if (rozklad) {
-      var no = Object.keys(rozklad.odlozone || {}).length;
+      var prz = rozklad.przeniesione || {}, odl = rozklad.odlozone || {};
+      var np = Object.keys(prz).filter(function (id) { return odl[id]; }).length, no = Object.keys(odl).length - np;
       if (no) wynik.push(U.liczba(no, "pozycja", "pozycje", "pozycji") + " z dni, które minęły (w „Więcej zadań”)");
+      if (np) wynik.push(U.liczba(np, "pozycja", "pozycje", "pozycji") + " poza planem dni (w „Więcej zadań”)");
       var pom = Object.keys(rozklad.pominiete || {});
       var nf = pom.filter(function (k) { return k.indexOf("film:") === 0 && !(rozklad.niedostepne || {})[k.slice(5)]; }).length;
       if (nf) wynik.push(U.liczba(nf, "odcinek", "odcinki", "odcinków") + " z dni, które minęły (w Filmach)");
@@ -8991,6 +9385,74 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return wynik;
   };
 
+  // Polecenie nad zadaniem w arkuszu próbnego kolokwium (od 1.9.1): każde zadanie ma swoje (przekształcenia, luki,
+  // zdania na temat z danych; zdania do ułożenia i tłumaczenia mają wspólne polecenie części, chyba że zadanie ma własne).
+  K.polecenieZadania = function (projekt, z) {
+    if (!z) return "";
+    var P = K.polecenia(projekt);
+    if (z.rodzaj === "zdanie") return P.zdania;
+    if (z.rodzaj === "tlumaczenie") return z.polecenie || P.tlumaczenia;
+    return z.polecenie || "";
+  };
+
+  // Zadania z tym samym poleceniem obok siebie, w kolejności pierwszego wystąpienia polecenia (jedno polecenie nad grupą).
+  K.grupujWgPolecen = function (projekt, ids) {
+    var kolejnosc = {};
+    var pol = function (id) { return K.polecenieZadania(projekt, DT.dane.zadanie(projekt, id)); };
+    ids.forEach(function (id) { var p = pol(id); if (!(p in kolejnosc)) kolejnosc[p] = Object.keys(kolejnosc).length; });
+    return ids.map(function (id, i) { return { id: id, i: i, g: kolejnosc[pol(id)] }; })
+      .sort(function (a, b) { return a.g - b.g || a.i - b.i; }).map(function (x) { return x.id; });
+  };
+
+  // Liczba pozycji w ułożonym próbnym kolokwium (tyle zadań jest w arkuszu): słuchanie (prawda/fałsz, luki, pytania),
+  // zadania i słówka części, po jednej wypowiedzi.
+  K.liczbaPozycji = function (czesci) {
+    return (czesci || []).reduce(function (a, c) {
+      if (c.typ === "sluchanie") return a + c.prawdafalsz.length + c.luki.length + c.pytania.length;
+      if (c.typ === "wypowiedz") return a + 1;
+      return a + (c.ids || []).length;
+    }, 0);
+  };
+
+  // Części z liczbami zadań na ekranie startu (od 1.9.1 z gramatyką), w kolejności części z układu (uklad.kolejnosc).
+  // opcje: {zTekstami (słuchanie), zGramatyka (projekt ma tematy gramatyki)}.
+  K.czesciStartu = function (jezyk, uklad, opcje) {
+    opcje = opcje || {};
+    var en = jezyk === "en", lista = [];
+    if (opcje.zTekstami) lista.push("sluchanie");
+    if (!en && (uklad.gramatyka > 0 || opcje.zGramatyka)) lista.push("gramatyka");
+    lista.push("luki");
+    if (!en) lista.push("zdania");
+    lista.push("tlumaczenia");
+    if (en || uklad.slowka > 0) lista.push("slowka");
+    var kol = K.lista(uklad.kolejnosc);
+    return lista.map(function (k, i) { var m = kol.indexOf(k); return { k: k, m: (m < 0 ? kol.length : m) * 100 + i }; })
+      .sort(function (a, b) { return a.m - b.m; }).map(function (x) { return x.k; });
+  };
+
+  // Opis części próbnego kolokwium (ekran startu): [klucz, opis] w kolejności z układu. opisWypowiedzi: np. „ok. 200”.
+  K.opisCzesciProbnego = function (jezyk, u, opisWypowiedzi) {
+    var enP = jezyk === "en";
+    var zSluchania = u.prawdafalsz > 0 || (!enP && u.lukiSluchanie > 0);
+    var sl = [u.prawdafalsz > 0 ? "prawda/fałsz" : null, !enP && u.lukiSluchanie > 0 ? "luki" : null,
+      u.pytania > 0 ? (zSluchania ? "pytania, na które odpowiadasz pełnym zdaniem" : U.liczba(u.pytania, "pytanie otwarte", "pytania otwarte", "pytań otwartych") + ": odpowiadasz pełnym zdaniem") : null].filter(Boolean);
+    var rodzajeW = K.lista(u.wypowiedzi);
+    var opisy = [
+      ["sluchanie", sl.length ? "słuchanie (nowy tekst, który czyta głos systemu, albo prawdziwe nagranie; tekst jest ukryty, " + sl.join(", ") + ")" : null],
+      ["luki", u.luki > 0 ? (enP ? "luki (słownictwo)" : "luki (przyimki, końcówki, słowa)") : null],
+      ["zdania", !enP && (u.zdania > 0 || u.pisz > 0) ? "układanie zdań" : null],
+      ["gramatyka", !enP && u.gramatyka > 0 ? "gramatyka" : null],
+      ["tlumaczenia", u.tlumaczenia > 0 ? (enP ? "tłumaczenie zdań z polskiego na angielski" : "tłumaczenie zdań z polskiego") : null],
+      // od 1.9.1: liczba na końcu w nawiasie („5. słówka do wpisania (5)”), nie zaraz po numerze części
+      ["slowka", u.slowka > 0 ? "słówka do wpisania (" + u.slowka + ")" : null]
+    ].concat(u.wypowiedz === false ? [] : rodzajeW.length
+      ? rodzajeW.map(function (r) { return [r, K.RODZAJE_WYP[r] ? K.RODZAJE_WYP[r].nazwa.toLowerCase() + " (ok. " + K.RODZAJE_WYP[r].slowa + " słów)" : r]; })
+      : [["wypowiedz", "wypowiedź pisemna (" + (opisWypowiedzi || "ok. 200") + " słów)"]]);
+    var kol = K.lista(u.kolejnosc);
+    return opisy.filter(function (o) { return o[1]; }).map(function (o, i) { return { k: o[0], t: o[1], m: (kol.indexOf(o[0]) < 0 ? kol.length : kol.indexOf(o[0])) * 100 + i }; })
+      .sort(function (a, b) { return a.m - b.m; }).map(function (x) { return [x.k, x.t]; });
+  };
+
   // Układa próbne kolokwium. Zwraca części: sluchanie, luki, zdania, tlumaczenia, wypowiedz.
   K.ulozProbne = function (projekt, uklad, los) {
     los = los || Math.random;
@@ -9043,14 +9505,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
       grupyPol.forEach(function (g) { if (g[r] && wybraneLuki.length < uklad.luki) wybraneLuki.push(g[r].id); });
     }
     // zadania z tym samym poleceniem obok siebie (jedno polecenie nad grupą, jak na kartce)
-    var kolejnosc = {};
-    wybraneLuki.forEach(function (id) { var p = DT.dane.zadanie(projekt, id).polecenie; if (!(p in kolejnosc)) kolejnosc[p] = Object.keys(kolejnosc).length; });
-    wybraneLuki = wybraneLuki.map(function (id, i) { return { id: id, i: i, g: kolejnosc[DT.dane.zadanie(projekt, id).polecenie] }; })
-      .sort(function (a, b) { return a.g - b.g || a.i - b.i; }).map(function (x) { return x.id; });
+    wybraneLuki = K.grupujWgPolecen(projekt, wybraneLuki);
     if (wybraneLuki.length) czesci.push({ typ: "luki", tytul: tyt.luki, ids: wybraneLuki });
     var zd = rzadsze(U.tasuj(zad.filter(function (z) { return z.rodzaj === "zdanie" && !z.temat; }), los)).slice(0, uklad.zdania).map(function (z) { return z.id; });
     var pisz = rzadsze(U.tasuj(zad.filter(function (z) { return z.rodzaj === "pisz" && !z.temat; }), los)).slice(0, uklad.pisz).map(function (z) { return z.id; });
-    if (zd.length || pisz.length) czesci.push({ typ: "zdania", tytul: tyt.zdania, ids: zd.concat(pisz) });
+    if (zd.length || pisz.length) czesci.push({ typ: "zdania", tytul: tyt.zdania, ids: K.grupujWgPolecen(projekt, zd.concat(pisz)) });
     // gramatyka: ćwiczenia z tematów w zakresie (luki i przekształcenia), na zmianę z różnych tematów
     if (uklad.gramatyka > 0) {
       var gPoza = K.gramPoza(projekt), wgTematu = {};
@@ -9061,11 +9520,12 @@ var DT = typeof DT !== "undefined" ? DT : {};
       for (var r2 = 0; gr.length < uklad.gramatyka && tematy.some(function (g) { return g.length > r2; }); r2++) {
         tematy.forEach(function (g) { if (g[r2] && gr.length < uklad.gramatyka) gr.push(g[r2].id); });
       }
-      // osobny klucz „gramatyka” w kolejności części (uklad.kolejnosc), choć na ekranie to też luki
-      if (gr.length) czesci.push({ typ: "luki", klucz: "gramatyka", tytul: tyt.gramatyka, ids: gr });
+      // osobny klucz „gramatyka” w kolejności części (uklad.kolejnosc), choć na ekranie to też luki;
+      // od 1.9.1 zadania z tym samym poleceniem obok siebie, pod jednym poleceniem (tematy szły na zmianę)
+      if (gr.length) czesci.push({ typ: "luki", klucz: "gramatyka", tytul: tyt.gramatyka, ids: K.grupujWgPolecen(projekt, gr) });
     }
     var tl = rzadsze(U.tasuj(zad.filter(function (z) { return z.rodzaj === "tlumaczenie" && !z.temat; }), los)).slice(0, uklad.tlumaczenia).map(function (z) { return z.id; });
-    if (tl.length) czesci.push({ typ: "tlumaczenia", tytul: tyt.tlumaczenia, ids: tl });
+    if (tl.length) czesci.push({ typ: "tlumaczenia", tytul: tyt.tlumaczenia, ids: K.grupujWgPolecen(projekt, tl) });
     // słówka: wpisujesz po angielsku (po niemiecku) z polskiego; karty z zakresu planu, mniej więcej połowa z tych,
     // w których był błąd, reszta z poznanych (nowe tylko wtedy, gdy poznanych brakuje)
     if (uklad.slowka > 0) {
@@ -10324,11 +10784,19 @@ var DT = typeof DT !== "undefined" ? DT : {};
     const vv = window.visualViewport;
     if (!vv) pasek.classList.add("bez-vv");
     // pasek tuż nad klawiaturą: dół widocznej części strony (visualViewport)
+    // od 1.9.1 także zmienne CSS: --klawiatura-wys (ile zasłania klawiatura) i --dolny-pasek-wys (wysokość dolnego paska
+    // zakładek): pasek odpowiedzi z „Dalej” przykleja się na telefonie nad nimi (style.css, .pasek-odp)
+    const root = document.documentElement;
     const ustaw = () => {
       if (vv && pasek.classList.contains("widoczny")) {
         pasek.style.transform = "translateY(" + Math.round(vv.offsetTop + vv.height - pasek.offsetHeight) + "px)";
       }
+      if (vv) root.style.setProperty("--klawiatura-wys", Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + "px");
+      const dp = document.querySelector(".dolny-pasek");
+      if (dp && dp.offsetHeight) root.style.setProperty("--dolny-pasek-wys", dp.offsetHeight + "px");
     };
+    window.addEventListener("resize", ustaw);
+    setTimeout(ustaw, 500);
     // pole, w którym piszesz, nie może schować się pod paskiem
     const odslon = () => {
       ustaw();
@@ -11314,6 +11782,22 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return pasek;
   };
 
+  // Po odpowiedzi: fokus na „Dalej”. Telefon (od 1.9.1): klawiatura się chowa, „Dalej” jest w pasku przyklejonym nad
+  // dolnym paskiem zakładek (style.css, .pasek-odp), a strona przewija się tak, żeby było widać początek wyniku.
+  K.pokazWynikNaTelefonie = function (przycisk, wynikEl) {
+    const tel = DT.ui.dotyk() || window.innerWidth <= 860;
+    if (!tel) { przycisk.focus(); return; }
+    const a = document.activeElement;
+    if (a && a !== przycisk && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur();
+    try { przycisk.focus({ preventScroll: true }); } catch (e) { przycisk.focus(); }
+    setTimeout(() => {
+      if (!wynikEl || !wynikEl.isConnected || !wynikEl.getBoundingClientRect().height) return;
+      const r = wynikEl.getBoundingClientRect(), wys = window.innerHeight;
+      const bezRuchu = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+      if (r.top > wys * 0.5 || r.top < 0) window.scrollBy({ top: Math.round(r.top - wys * 0.22), behavior: bezRuchu ? "auto" : "smooth" });
+    }, 250);
+  };
+
   // Pisanie wszystkich form ze ścisłą oceną. opcje.poWyniku({ok, wynik, odpowiedzi}).
   K.pisanie = function (projekt, karta, opcje) {
     opcje = opcje || {};
@@ -11410,16 +11894,15 @@ var DT = typeof DT !== "undefined" ? DT : {};
       const z0 = karta.znaczenia[(wynik.wiersze[0] || {}).znaczenie || 0] || karta.znaczenia[0];
       const formy = (pola.some((p) => p.id === "infinitiv") ? [] : [karta.klucz])
         .concat(pola.map((p) => (DT.ocena.formyPola(z0, p.id)[0] || {}).forma)).filter(Boolean).join(", ");
-      K.pasekOdpowiedzi(el, { ok, ocena: ok ? 3 : 1, czesciowo: !ok && wynik.punkty > 0, pomocniczy: !ok && DT.postepy.maBlad(wynik, "pomocniczy") }, {
+      K.pasekOdpowiedzi(el, { ok, ocena: ok ? 3 : 1, czesciowo: !ok && wynik.punkty > 0 && !DT.postepy.bladGramatyczny(wynik), pomocniczy: !ok && DT.postepy.maBlad(wynik, "pomocniczy") }, {
         przycisk, bezZiarenek: opcje.bezZiarenek,
         tytulOk: wynik.max > 1 ? "Świetnie! Wszystkie formy dobrze." : "Świetnie!",
         tytulZle: wynik.punkty > 0 ? "Prawie! Dobrze " + wynik.punkty + " z " + wynik.max + "." : "Niestety, źle.",
         opis: ok ? formy + "." : "Zapamiętaj: " + formy + ". Ta karta wróci jeszcze w tej sesji."
       });
       akcje.hidden = true;
-      przycisk.focus();
-      // na telefonie klawiatura się chowa: pokaż wynik i przycisk „Dalej”
-      if (DT.ui.dotyk()) setTimeout(() => przycisk.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
+      // na telefonie klawiatura się chowa: wynik widać, a „Dalej” jest w pasku nad dolnym paskiem zakładek
+      K.pokazWynikNaTelefonie(przycisk, el.querySelector(".pisanie-formularz"));
     }
 
     let zakonczone = false;
@@ -12092,8 +12575,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
         if (DT.ui.dotyk()) setTimeout(() => pp.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
         return;
       }
-      przycisk.focus();
-      if (DT.ui.dotyk()) setTimeout(() => przycisk.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
+      DT.komponenty.pokazWynikNaTelefonie(przycisk, wynikEl);
     }
 
     let zakonczone = false;
@@ -12250,7 +12732,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return linie;
   }
 
-  // Zadanie. opcje: {etykieta, tryb: "uloz"|"bilduj" (układanie zdania), poWyniku({ok, ocena, podpowiedz, wynik})}.
+  // Zadanie. opcje: {etykieta, tryb: "uloz"|"bilduj" (układanie zdania), tylkoLuki: [numery luk od 0] (od 1.9.1: dłuższy tekst
+  // z lukami wraca w tej samej sesji z samymi błędnymi lukami, pozostałe są już wpisane), poWyniku({ok, ocena, podpowiedz, wynik})}.
   KZ.zadanie = function (projekt, z, opcje) {
     opcje = opcje || {};
     const ust = projekt.ustawienia.ocena;
@@ -12263,11 +12746,23 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
     let srodek;
     const tryb = z.rodzaj === "zdanie" ? (opcje.tryb || "uloz") : null;
+    const podane = z.rodzaj === "luka" && Array.isArray(opcje.tylkoLuki) && opcje.tylkoLuki.length ? opcje.tylkoLuki : null;
     if (z.rodzaj === "luka") {
       pola = z.luki.map((l, i) => {
-        const dl = Math.max(4, ...l.map((f) => f.length)) + 2;
-        const p = DT.ui.poleOdpowiedzi({ jezyk: jezyk(), "aria-label": "Luka " + (i + 1), size: String(Math.min(28, dl)) });
+        // luka na samą końcówkę (od 1.9.1): wąskie pole tuż przy słowie, żeby było widać, że to część słowa
+        const kon = jezyk() !== "en" && KO.lukaKoncowki(z.tekst, i);
+        const dl = kon ? Math.max(2, ...l.map((f) => f.length)) + 1 : Math.max(4, ...l.map((f) => f.length)) + 2;
+        const p = DT.ui.poleOdpowiedzi({ jezyk: jezyk(), "aria-label": "Luka " + (i + 1) + (kon ? " (końcówka)" : ""), size: String(Math.min(28, dl)) });
         p.classList.add("pole-w-zdaniu");
+        if (kon) p.classList.add("pole-koncowka");
+        // powtórka samych błędnych luk: dobre są już wpisane (bez pisania i bez przechodzenia do nich)
+        if (podane && podane.indexOf(i) < 0) {
+          p.value = l.filter(Boolean)[0] || "";
+          p.readOnly = true;
+          p.tabIndex = -1;
+          p.classList.add("dobrze", "luka-podana");
+          p.setAttribute("aria-label", "Luka " + (i + 1) + ": już dobrze");
+        }
         return p;
       });
       srodek = KZ.tresc(z, { pola });
@@ -12302,7 +12797,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
       podpowiedz = true;
       if (z.rodzaj === "luka") {
         pola.forEach((p, i) => { const w = z.luki[i].filter(Boolean)[0] || ""; if (!p.value) p.placeholder = w ? w[0] + "…" : "∅"; });
-        pola[0].focus();
+        pierwszePole().focus();
       } else {
         akcjeDodatkowe.appendChild(h("div.podpowiedz-litery", "Początek: " + z.wzory[0].split(" ").slice(0, 2).join(" ") + " …"));
       }
@@ -12320,13 +12815,16 @@ var DT = typeof DT !== "undefined" ? DT : {};
       akcjeDodatkowe,
       h("div.pisanie-akcje", przycisk, pomoc ? h("div", pomoc) : null, klawHint));
 
+    // Enter: następna luka do wpisania (wpisane już dobre luki pomija) albo sprawdzenie
+    function pierwszePole() { return pola.filter((p) => !p.classList.contains("luka-podana"))[0] || pola[0]; }
     pola.forEach((p, i) => {
-      p.setAttribute("enterkeyhint", i === pola.length - 1 ? "done" : "next");
+      const nast = pola.slice(i + 1).filter((q) => !q.classList.contains("luka-podana"))[0];
+      p.setAttribute("enterkeyhint", nast ? "next" : "done");
       p.addEventListener("keydown", (e) => {
         if (e.key !== "Enter") return;
         e.preventDefault();
         if (sprawdzone) { dalej(); return; }
-        if (i < pola.length - 1 && !e.metaKey) pola[i + 1].focus(); else sprawdz();
+        if (nast && !e.metaKey) nast.focus(); else sprawdz();
       });
     });
     if (poleZd) {
@@ -12345,14 +12843,15 @@ var DT = typeof DT !== "undefined" ? DT : {};
     function gotowe(ok, ocenaSrs) {
       ocena = ocenaSrs;
       const w = werdyktTekst || {};
-      DT.komponenty.pasekOdpowiedzi(el, { ok, ocena: ocenaSrs, podpowiedz: ok && podpowiedz, prawie: !ok && !!(wynik && wynik.punkty > 0) }, {
+      const prawie = podane && wynik && wynik.luki ? podane.some((i) => wynik.luki[i] && wynik.luki[i].ok) : !!(wynik && wynik.punkty > 0);
+      DT.komponenty.pasekOdpowiedzi(el, { ok, ocena: ocenaSrs, podpowiedz: ok && podpowiedz, prawie: !ok && prawie }, {
         przycisk, bezZiarenek: opcje.bezZiarenek,
         tytulOk: w.tytul, tytulZle: w.tytul, opis: w.opis
       });
       klawHint.hidden = true;
-      przycisk.focus();
       DT.ui.dzwiek(ok ? "ok" : "blad");
-      if (DT.ui.dotyk()) setTimeout(() => przycisk.scrollIntoView({ block: "nearest", behavior: "smooth" }), 250);
+      // telefon (od 1.9.1): wynik widać od początku, „Dalej” w pasku nad dolnym paskiem zakładek, klawiatura schowana
+      DT.komponenty.pokazWynikNaTelefonie(przycisk, wynikEl);
     }
 
     // Samoocena, gdy odpowiedź różni się od wzorów (tłumaczenie i zdania można napisać na kilka sposobów).
@@ -12401,12 +12900,16 @@ var DT = typeof DT !== "undefined" ? DT : {};
               const odp = pola[i].value.trim();
               const dobre = z.luki[i].filter(Boolean);
               const blad = (l.czesci || []).filter((c) => !c.ok)[0];
+              // luka na końcówkę (od 1.9.1): „Ty” i „Dobrze” jako całe słowo („kleine” / „kleinen”)
+              const cale = (x) => (l.rdzen != null ? l.rdzen + x + (l.ogon || "") : x);
               return h("div.luka-blad", h("strong", (pola.length > 1 ? "Luka " + (i + 1) + ": " : "")),
-                linieBledu(odp, blad && blad.wzor ? blad.wzor : (dobre[0] || ""), l.pusta ? "Brak odpowiedzi." : (l.kod === "zbedne" ? l.komunikat : (blad && blad.opis) || l.komunikat || "")));
+                linieBledu(odp ? cale(odp) : "", cale(blad && blad.wzor ? blad.wzor : (dobre[0] || "")), l.pusta ? "Brak odpowiedzi." : (l.kod === "zbedne" ? l.komunikat : (blad && blad.opis) || l.komunikat || "")));
             })));
         }
+        // przy powtórce samych błędnych luk liczą się tylko one
+        const zadane = podane || pola.map((p, i) => i), dobreZ = zadane.filter((i) => wynik.luki[i].ok).length;
         if (wynik.ok) werdykt(true);
-        else if (pola.length > 1 && wynik.punkty > 0) werdykt(false, "Prawie! Dobrze " + wynik.punkty + " z " + wynik.max + ".", "Zadanie wróci jeszcze w tej sesji.");
+        else if (zadane.length > 1 && dobreZ > 0) werdykt(false, "Prawie! Dobrze " + dobreZ + " z " + zadane.length + ".", "Zadanie wróci jeszcze w tej sesji.");
         else werdykt(false);
         if (wynik.ok) DT.ui.mow(KZ.tekstDoMowy(z));
         gotowe(wynik.ok, KO.ocenaSrs(wynik.ok, podpowiedz));
@@ -12420,7 +12923,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
         samoocena(null);
         return;
       }
-      wynik = DT.kolokwium.sprawdzZdanie(z.wzory, odp, ust);
+      wynik = DT.kolokwium.sprawdzZdanie(z.wzory, odp, ust, jezyk());
       const kl = z.kluczowe && z.kluczowe.length ? DT.kolokwium.kluczowe(z.kluczowe, odp) : [];
       if (wynik.ok) {
         wynikEl.appendChild(h("div.wynik-ok", ikona("ok"), wynik.uwaga ? h("div.wynik-uwaga", wynik.uwaga) : null,
@@ -12437,8 +12940,9 @@ var DT = typeof DT !== "undefined" ? DT : {};
         z.wzory.length > 1 ? h("div.inne-warianty", "Inne wzory: ", z.wzory.filter((w) => w !== wynik.wzor).join(" · ")) : null,
         kl.length ? h("div.kluczowe-lista", h("small", "Ważne zwroty: "), kl.map((x) => h("span.kluczowy" + (x.jest ? ".jest" : ".brak"), x.jest ? "✓ " : "✗ ", x.zwrot))) : null,
         glosnik(wynik.wzor)));
-      if (wynik.pusta || tryb === "uloz") {
-        // ułożone z kafelków: tylko jedna kolejność jest dobra
+      if (wynik.pusta || tryb === "uloz" || wynik.gramatyka) {
+        // ułożone z kafelków: tylko jedna kolejność jest dobra; zła końcówka albo złe słowo gramatyczne (od 1.9.1):
+        // zawsze źle, bez samooceny
         werdykt(false);
         gotowe(false, KO.ocenaSrs(false, false, !wynik.pusta && wynik.drobny));
       } else samoocena(wynik);
@@ -12452,7 +12956,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
     return {
       el,
-      fokus: () => { if (pola[0]) pola[0].focus(); else if (poleZd) poleZd.focus(); else przycisk.focus(); },
+      fokus: () => { if (pola[0]) pierwszePole().focus(); else if (poleZd) poleZd.focus(); else przycisk.focus(); },
       klawisz(e) {
         if (sprawdzone && ocena == null && /^[1-3]$/.test(e.key) && ocenaKlawiszem && (!DT.ui.wPolu(e) || e.target.readOnly)) { e.preventDefault(); ocenaKlawiszem(+e.key); return true; }
         if (e.key === "Enter" && !DT.ui.wPolu(e)) {
@@ -12543,6 +13047,26 @@ var DT = typeof DT !== "undefined" ? DT : {};
   // „Dalej” prowadzi do następnego punktu planu dnia (jak ścieżka na Dziś); bez niego główny jest „Koniec na dziś”.
   // Zwraca obsługę klawiatury: Enter = główny przycisk, Esc = koniec.
   const KONFETTI = 8;
+  // od ilu luk w zadaniu wracają w tej samej sesji same błędne luki (od 1.9.1); krótsze wracają całe
+  const LUKI_DO_POPRAWY = 3;
+  // po wyniku zadania z lukami: błędne luki dłuższego tekstu do powtórki w tej sesji (s.zleLuki: {id: [numery od 0]})
+  function zapamietajLuki(s, id, zad, r) {
+    if (zad.rodzaj !== "luka" || zad.luki.length < LUKI_DO_POPRAWY || !r.wynik || !Array.isArray(r.wynik.luki)) return;
+    s.zleLuki = s.zleLuki || {};
+    const zle = r.wynik.luki.map((l, i) => (l && l.ok ? -1 : i)).filter((i) => i >= 0);
+    if (r.ok || !zle.length) delete s.zleLuki[id]; else s.zleLuki[id] = zle;
+  }
+  // opcje komponentu zadania w sesji: etykieta („Jeszcze raz”, same błędne luki), tryb układania zdania, luki do wpisania
+  function opcjeZadania(projekt, s, id, zad, poWyniku) {
+    const proby = ((projekt.postep[id] || {}).historia || []).filter((x) => x.tryb === "zad-zdanie").length;
+    const zle = zad.rodzaj === "luka" && s.zleLuki && Array.isArray(s.zleLuki[id]) ? s.zleLuki[id].filter((i) => i < zad.luki.length) : [];
+    return {
+      etykieta: (s.bledne[id] ? "Jeszcze raz · " : "") + (zle.length ? "same błędne luki (" + zle.length + "\u00a0z\u00a0" + zad.luki.length + ")" : DT.kolokwium.nazwaRodzaju(projekt, zad.rodzaj)),
+      tryb: zad.rodzaj === "zdanie" ? (proby % 2 === 0 || s.bledne[id] ? "uloz" : "bilduj") : null,
+      tylkoLuki: zle.length ? zle : null,
+      poWyniku
+    };
+  }
 
   // „NOWE TROFEUM” na końcu sesji, symulacji i gry: trofea zdobyte od chwili od (początek tej nauki), najnowsze najpierw.
   // Sprawdza też trofea jeszcze raz (np. próbne kolokwium po ocenie zadań pisanych). Bez nowych: null.
@@ -12746,6 +13270,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
           if (nowaZad) s.nowe++;
           s.pisane++; s.zrobione++;
           if (r.ok) s.bezbledne++; else s.bledne[id] = (s.bledne[id] || 0) + 1;
+          zapamietajLuki(s, id, zad, r);
           // ocena z zadania (1 źle, 2 drobny błąd albo z podpowiedzią, 3 dobrze); błędne wraca w tej sesji
           s.widziane[id] = true;
           const t = Date.now();
@@ -12766,12 +13291,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
             }
           });
         } else {
-          const proby = ((projekt.postep[id] || {}).historia || []).filter((x) => x.tryb === "zad-zdanie").length;
-          komponent = DT.komponentyZadan.zadanie(projekt, zad, {
-            etykieta: (s.bledne[id] ? "Jeszcze raz · " : "") + DT.kolokwium.nazwaRodzaju(projekt, zad.rodzaj),
-            tryb: zad.rodzaj === "zdanie" ? (proby % 2 === 0 || s.bledne[id] ? "uloz" : "bilduj") : null,
-            poWyniku: poZadaniu
-          });
+          komponent = DT.komponentyZadan.zadanie(projekt, zad, opcjeZadania(projekt, s, id, zad, poZadaniu));
         }
       } else if (krok.typ === "fiszka") {
         const nowa = SL.nowaNiewidziana(projekt, s, id);
@@ -12827,6 +13347,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
         s.widziane[id] = true;
         s.pisane++;
         if (r.ok) s.bezbledne++; else s.bledne[id] = (s.bledne[id] || 0) + 1;
+        // dłuższy tekst z lukami (od LUKI_DO_POPRAWY luk, od 1.9.1): w tej sesji wracają same błędne luki
+        zapamietajLuki(s, id, zad, r);
         const nowy = DT.dane.zapiszOcene(projekt, id, r.ocena, Date.now(), r.typ, r.ok);
         s.zrobione++;
         s.kolejka = DT.plan.wstawPonownie(s.kolejka, id, nowy, Date.now(), projekt.ustawienia.plan);
@@ -12850,12 +13372,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
         });
       } else if (zad) {
         // układanie zdania: na zmianę z rozsypanych wyrazów i z form podstawowych (pierwszy raz z wyrazów)
-        const proby = ((projekt.postep[id] || {}).historia || []).filter((x) => x.tryb === "zad-zdanie").length;
-        komponent = DT.komponentyZadan.zadanie(projekt, zad, {
-          etykieta: (s.bledne[id] ? "Jeszcze raz · " : "") + DT.kolokwium.nazwaRodzaju(projekt, zad.rodzaj),
-          tryb: zad.rodzaj === "zdanie" ? (proby % 2 === 0 || s.bledne[id] ? "uloz" : "bilduj") : null,
-          poWyniku: poZadaniu
-        });
+        komponent = DT.komponentyZadan.zadanie(projekt, zad, opcjeZadania(projekt, s, id, zad, poZadaniu));
       } else if (fiszka) {
         komponent = DT.komponenty.fiszka(projekt, karta, {
           etykieta: nowaNiewidziana ? (slowka ? "Nowe słówko: poznaj je" : "Nowa karta: poznaj formy") : "Powtórka",
@@ -12896,8 +13413,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
             s.widziane[id] = true;
             s.pisane++;
             if (r.ok) s.bezbledne++; else s.bledne[id] = (s.bledne[id] || 0) + 1;
-            // część form dobrze: pół ziarenek (ocena do powtórek bez zmian)
-            const nowy = DT.dane.zapiszOcene(projekt, id, r.ok ? 3 : 1, Date.now(), "pisanie", r.ok, { czesciowo: !r.ok && !!(r.wynik && r.wynik.punkty > 0) });
+            // część form dobrze: pół ziarenek (ocena do powtórek bez zmian); od 1.9.1 nie przy złej końcówce
+            const nowy = DT.dane.zapiszOcene(projekt, id, r.ok ? 3 : 1, Date.now(), "pisanie", r.ok, { czesciowo: !r.ok && !!(r.wynik && r.wynik.punkty > 0) && !DT.postepy.bladGramatyczny(r.wynik) });
             s.zrobione++;
             s.kolejka = DT.plan.wstawPonownie(s.kolejka, id, nowy, Date.now(), projekt.ustawienia.plan);
             if (!r.ok && s.kolejka.indexOf(id) < 0) s.kolejka.splice(Math.min(4, s.kolejka.length), 0, id);
@@ -12992,7 +13509,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
   function idzDo(p) { DT.uklad.idz.apply(null, p.trasa); }
 
   // ---------- baner: powitanie i klasa z tablicą ----------
-  function baner(projekt, teraz, sc, trwa) {
+  function baner(projekt, teraz, sc, trwa, prog) {
     const jezyk = DT.dane.jezyk(projekt), kol = DT.dane.czyKolokwium(projekt);
     const termin = DT.dane.kartkowka(projekt);
     const tab = P.tablica(jezyk, teraz, termin);
@@ -13023,13 +13540,13 @@ var DT = typeof DT !== "undefined" ? DT : {};
       h("div.baner-tresc",
         h("div.nadtytul", DT.ui.dataDluga(teraz)),
         h("h2.baner-powitanie", { lang: jezyk }, powitanie),
-        h("p.baner-plan", P.zdanieDnia(projekt, sc)),
+        h("p.baner-plan", P.zdanieDnia(projekt, sc, prog ? prog.dzis : null)),
         h("div.baner-akcja", przycisk, h("span.baner-klawisz.tylko-klawiatura", "albo Enter"))),
       DT.sceny.scena("dzis-scena", motyw, { tablica, postac: "papuga-macha" }));
   }
 
   // ---------- ścieżka na dziś ----------
-  function sciezka(projekt, sc, q) {
+  function sciezka(projekt, sc, q, prog) {
     const kol = DT.dane.czyKolokwium(projekt), slowka = DT.dane.czySlowka(projekt);
     const nz = kol ? zdaniaWKolejce(projekt, q) : 0;
     const podp = !q.ids.length || q.tryb === "poranek" ? null
@@ -13039,7 +13556,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
     return h("section.sciezka", { "aria-labelledby": "sciezka-tytul" },
       h("div.sciezka-naglowek",
         h("h2#sciezka-tytul", "Twoja ścieżka na dziś"),
-        h("span.sciezka-info", "ok. " + sc.minuty + " min · zrobione " + sc.zrobione + " z " + sc.przystanki.length)),
+        h("span.sciezka-info", "ok. " + (prog ? P.okolo5(Math.max(prog.dzis, sc.zostalo)) : sc.minuty) + " min · zrobione " + sc.zrobione + " z " + sc.przystanki.length)),
       h("ol.sciezka-lista", sc.przystanki.map((p, i) => {
         const teraz = i === sc.teraz;
         const klasa = p.zrobiony ? ".zrobiony" : teraz ? ".teraz" : p.czeka ? ".czeka" : "";
@@ -13203,6 +13720,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
       const kartkowka = DT.dane.kartkowka(projekt);
       const sc = P.sciezka(projekt, teraz);
       const q = sc.q, min = sc.min, planKol = sc.plan;
+      // kolokwium: minuty z prognozy dzień po dniu (te same co w Postępach), w pełnych piątkach
+      const prog = planKol ? P.prognozaKolokwium(projekt, teraz, sc) : null;
+      const minutyPrognozy = {};
+      if (prog) prog.dni.forEach((d) => { minutyPrognozy[d.klucz] = d.minuty; });
+      const minutyPlanu = (d) => !prog ? d.minuty : P.okolo5(d.dzis ? Math.max(prog.dzis, sc.zostalo) : minutyPrognozy[d.klucz] != null ? minutyPrognozy[d.klucz] : d.minuty);
       // bez terminu: dodatki spoza planu i to, co z dni, które minęły, nie zmieściło się już w planie
       const poza = planKol ? DT.kolokwium.pozaPlanem(projekt, planKol.rozklad) : [];
       const limitZaleglych = planKol && planKol.rozklad && typeof planKol.rozklad.limit === "number" ? planKol.rozklad.limit : null;
@@ -13229,8 +13751,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
       kont.appendChild(h("div.dzis",
         infoFormat,
-        baner(projekt, teraz, sc, trwa),
-        sciezka(projekt, sc, q),
+        baner(projekt, teraz, sc, trwa, prog),
+        sciezka(projekt, sc, q, prog),
         h("div.dzis-dol", film(projekt), talia(projekt, teraz), tydzien(projekt, teraz)),
         // tryb „Słówka”: osobno od planu dnia
         slowka ? DT.ekrany.slowka.kafel(projekt) : null,
@@ -13239,7 +13761,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
           h("ol.tydzien.plan-kolokwium", planKol.dni.map((d) => h("li.dzien" + (d.dzis ? ".dzis" : ""),
             h("strong", DT.ui.data(d.t)),
             h("span.dzien-bloki", d.bloki.map((b) => { const [r, t] = opisBloku(b); return h("span.blok-chip" + (b.zrobione ? ".zrobiony" : "") + ".blok-" + b.typ, b.typ === "nauka" ? "słówka i zadania" : r + ": " + t); })),
-            h("small.dzien-plan", "plan: ok. " + d.minuty + " min" + (d.dzis && dzisMin ? " · zrobione " + dzisMin : ""))))),
+            h("small.dzien-plan", "plan: ok. " + minutyPlanu(d) + " min" + (d.dzis && dzisMin ? " · zrobione " + dzisMin : ""))))),
           h("small.przypis", (planKol.lekkoDo ? "Do " + DT.ui.data(planKol.lekkoDo) + " lżejszy plan (priorytet ma inne kolokwium). " : "") +
             (planKol.harmonogram ? "Odcinki, tematy i część słówek i zadań mają stałe dni (dzień z odcinkiem zaczyna się od niego); gdy dzień minie, to, co zostało, przechodzi na kolejne dni (najwyżej jeden zaległy odcinek dziennie), a zaległe powtórki z poprzedniego kolokwium rozkładam na pierwsze dni." +
               (limitZaleglych ? " Zaległości rozkładam do ok. " + limitZaleglych + " min dziennie." : "") + " Pozostałe nowe" : "Nowe") + " słówka i zadania rozkładam do " + DT.ui.data(U.zLokalnej(projekt.ustawienia.plan.noweDo)) + ", materiał (teksty, wypowiedzi" + ((DT.dane.material(projekt).gramatyka || []).length ? ", gramatyka" : "") + ") do " +
@@ -13359,7 +13881,8 @@ var DT = typeof DT !== "undefined" ? DT : {};
       lista = null;
       if (t.startsWith("### ")) el.appendChild(h("h4", t.slice(4)));
       else if (t.startsWith("## ")) el.appendChild(h("h3", t.slice(3)));
-      else if (t.startsWith("> ")) el.appendChild(h("div.przyklad", zPogrubieniem(t.slice(2)), mowPrzycisk(t.slice(2).replace(/\*\*/g, "").replace(/\s*\(.*?\)\s*$/, ""))));
+      // przykład: tekst w jednym elemencie (od 1.9.1), żeby pogrubiona końcówka nie odsuwała się od reszty słowa w układzie flex
+      else if (t.startsWith("> ")) el.appendChild(h("div.przyklad", h("span.przyklad-tekst", zPogrubieniem(t.slice(2))), mowPrzycisk(t.slice(2).replace(/\*\*/g, "").replace(/\s*\(.*?\)\s*$/, ""))));
       else if (t.startsWith("! ")) el.appendChild(h("div.wskazowka", zPogrubieniem(t.slice(2))));
       else el.appendChild(h("p", zPogrubieniem(t)));
     });
@@ -14006,7 +14529,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
             ? "Awers: słowo po angielsku. Rewers: tłumaczenie, definicja i przykład. Oceniasz się sam: 1 Znowu, 2 Trudne, 3 Dobrze, 4 Łatwo."
             : "Zadania jak na kartkówce: tłumaczenie w obie strony, słowo w zdaniu z luką i słowo do definicji. Pisownia liczy się co do litery. Błędne słówka wracają w tej samej sesji.");
         const rodzajeZad = kol ? Object.keys(DT.kolokwium.RODZAJE).filter((r) => DT.dane.zadania(projekt).some((z) => z.rodzaj === r)) : [];
-        // „Więcej zadań” (od 1.9.0): najpierw pozycje z dni, które minęły, bez miejsca w planie do kolokwium (rozkład
+        // „Więcej zadań” (od 1.9.0): najpierw pozycje bez miejsca w planie do kolokwium (z dni, które minęły, i od 1.9.1 przeniesione z planu; rozkład
         // zaległości; nowe jak w planie dnia, z fiszką), potem ćwiczenia z gramatyki spoza planu dnia; dodatek bez terminu
         const POZYCJE = ["pozycja", "pozycje", "pozycji"], CWICZENIA = ["ćwiczenie", "ćwiczenia", "ćwiczeń"];
         const odlozone = kol ? DT.kolokwium.odlozoneGrupy(projekt, Date.now()).map((g) => ({ nazwa: g.nazwa, ids: g.ids, bezFiszek: false, slowa: POZYCJE })) : [];
@@ -14026,7 +14549,7 @@ var DT = typeof DT !== "undefined" ? DT : {};
             h("button.przycisk", { type: "button", "aria-label": "Więcej zadań: " + x.nazwa + ", " + U.liczba(x.ids.length, ...x.slowa), onclick: () => startWiecej(x) },
               x.nazwa, h("span.wiecej-liczba", String(x.ids.length))))),
             { przypis: odlozone.length
-              ? "Na początku pozycje z dni, które minęły: nie zmieściły się już w planie do kolokwium" + (wiecej.length > odlozone.length ? ", a dalej ćwiczenia z gramatyki spoza planu dnia" : "") +
+              ? "Na początku pozycje bez miejsca w planie dni do kolokwium (także z dni, które minęły)" + (wiecej.length > odlozone.length ? ", a dalej ćwiczenia z gramatyki spoza planu dnia" : "") +
                 ". To dodatek bez terminu: plan na niego nie czeka. Przycisk zaczyna rundę z samej tej grupy."
               : "Ćwiczenia, które nie zmieściły się w planie dnia: dodatek bez terminu. Nie musisz ich robić, a plan na nie nie czeka. Przycisk zaczyna rundę z samych ćwiczeń tego tematu." }) : null,
           slowka && tryb === "pisanie" ? KM.sekcjaWyboru(kol ? "Słówka: rodzaje zadań" : "Rodzaje zadań", KM.przelaczniki({
@@ -14719,26 +15242,10 @@ var DT = typeof DT !== "undefined" ? DT : {};
     quiz = { projektId: projekt.id, czesci: KO.ulozProbne(projekt, w.uklad), start: Date.now(), limitMs: w.limitMin > 0 ? w.limitMin * DT.u.MIN : 0, odp: {}, odtworzenia: 0 };
   }
 
-  // Opis części próbnego kolokwium według układu (liczby zadań z ustawień projektu).
+  // Opis części próbnego kolokwium według układu (liczby zadań z ustawień projektu); lista części: KO.opisCzesciProbnego.
   function opisUkladu(projekt, u) {
     const enP = jez(projekt) === "en";
-    const zSluchania = u.prawdafalsz > 0 || (!enP && u.lukiSluchanie > 0);
-    const sl = [u.prawdafalsz > 0 ? "prawda/fałsz" : null, !enP && u.lukiSluchanie > 0 ? "luki" : null,
-      u.pytania > 0 ? (zSluchania ? "pytania, na które odpowiadasz pełnym zdaniem" : DT.u.liczba(u.pytania, "pytanie otwarte", "pytania otwarte", "pytań otwartych") + ": odpowiadasz pełnym zdaniem") : null].filter(Boolean);
-    const rodzajeW = KO.lista(u.wypowiedzi);
-    const opisy = [
-      ["sluchanie", sl.length ? "słuchanie (nowy tekst, który czyta głos systemu, albo prawdziwe nagranie; tekst jest ukryty, " + sl.join(", ") + ")" : null],
-      ["luki", u.luki > 0 ? (enP ? "luki (słownictwo)" : "luki (przyimki, końcówki, słowa)") : null],
-      ["zdania", !enP && (u.zdania > 0 || u.pisz > 0) ? "układanie zdań" : null],
-      ["gramatyka", !enP && u.gramatyka > 0 ? "gramatyka" : null],
-      ["tlumaczenia", u.tlumaczenia > 0 ? (enP ? "tłumaczenie zdań z polskiego na angielski" : "tłumaczenie zdań z polskiego") : null],
-      ["slowka", u.slowka > 0 ? DT.u.liczba(u.slowka, "słówko", "słówka", "słówek") + " do wpisania z polskiego na " + (enP ? "angielski" : "niemiecki") : null]
-    ].concat(u.wypowiedz === false ? [] : rodzajeW.length
-      ? rodzajeW.map((r) => [r, KO.RODZAJE_WYP[r] ? KO.RODZAJE_WYP[r].nazwa.toLowerCase() + " (ok. " + KO.RODZAJE_WYP[r].slowa + " słów)" : r])
-      : [["wypowiedz", "wypowiedź pisemna (" + DT.materialy.opisSlow(projekt) + " słów)"]]);
-    const kol = KO.lista(u.kolejnosc);
-    const czesci = opisy.filter((o) => o[1]).map((o, i) => ({ t: o[1], m: (kol.indexOf(o[0]) < 0 ? kol.length : kol.indexOf(o[0])) * 100 + i }))
-      .sort((a, b) => a.m - b.m).map((x) => x.t);
+    const czesci = KO.opisCzesciProbnego(jez(projekt), u, DT.materialy.opisSlow(projekt)).map((x) => x[1]);
     return "Kolejność jak na kolokwium: " + czesci.map((c, i) => (i + 1) + ". " + c).join(", ") + ". Polecenia są po " + (enP ? "angielsku" : "niemiecku") + ". Wynik zobaczysz po oddaniu.";
   }
 
@@ -14752,17 +15259,13 @@ var DT = typeof DT !== "undefined" ? DT : {};
     const rodzajeW = KO.lista(w.uklad.wypowiedzi);
     const opis = h("p.wybor-opis", opisUkladu(projekt, w.uklad));
     const ile = h("span"), opisRundy = h("span");
-    const uzyte = []; // części widoczne na ekranie (ich liczby składają się na „N zadań”)
+    // „N zadań” (od 1.9.1): tyle pozycji, ile będzie w arkuszu (wszystkie części, także gramatyka; mniej, gdy zadań brakuje)
     const odswiez = () => {
-      const wyp = w.uklad.wypowiedz === false ? 0 : Math.max(1, rodzajeW.length);
-      ile.textContent = U.liczba(uzyte.reduce((a, k) => a + (w.uklad[k] || 0), 0) + wyp, "zadanie", "zadania", "zadań");
+      ile.textContent = U.liczba(KO.liczbaPozycji(KO.ulozProbne(projekt, w.uklad)), "zadanie", "zadania", "zadań");
       opisRundy.textContent = KM.opisLimitu(w.limitMin) + " · wynik po oddaniu";
       opis.textContent = opisUkladu(projekt, w.uklad);
     };
-    const liczba = (k, et, krotko) => {
-      uzyte.push(k);
-      return KM.krokomierz({ etykieta: et, krotko, wartosc: w.uklad[k] || 0, max: 40, zmiana: (v) => { w.uklad[k] = v; odswiez(); } });
-    };
+    const liczba = (k, et, krotko) => KM.krokomierz({ etykieta: et, krotko, wartosc: w.uklad[k] || 0, max: 40, zmiana: (v) => { w.uklad[k] = v; odswiez(); } });
     const wypowiedz = h("button.kafel-wyboru.kafel-wypowiedz", { type: "button", "aria-pressed": w.uklad.wypowiedz !== false ? "true" : "false", onclick: () => {
       w.uklad.wypowiedz = w.uklad.wypowiedz === false;
       wypowiedz.setAttribute("aria-pressed", w.uklad.wypowiedz !== false ? "true" : "false");
@@ -14772,15 +15275,21 @@ var DT = typeof DT !== "undefined" ? DT : {};
       h("span.kafel-opis", rodzajeW.length ? "Z wypowiedziami pisemnymi: " + rodzajeW.map((r) => (KO.RODZAJE_WYP[r] || { nazwa: r }).nazwa.toLowerCase()).join(" i ")
         : "Z wypowiedzią pisemną (ostatnia część)"));
     const start = h("button.przycisk.glowny.duzy#start-symulacji", { type: "button", onclick: () => { nowy(projekt, w); DT.uklad.naGore(); DT.uklad.pokaz(); } }, "Start", ikona("strzalka"));
+    // kafelki części w kolejności jak na kolokwium (od 1.9.1 z gramatyką, gdy projekt ma tematy gramatyki)
+    const zGramatyka = (material(projekt).gramatyka || []).length > 0;
+    const kafle = {
+      sluchanie: () => KM.kafelCzesci(T.sluchanie, "sluchawki", [liczba("prawdafalsz", "Słuchanie: prawda/fałsz", "prawda/fałsz"),
+        enP ? null : liczba("lukiSluchanie", "Słuchanie: luki", "luki"), liczba("pytania", "Słuchanie: pytania", "pytania")]),
+      gramatyka: () => KM.kafelCzesci(T.gramatyka, "ksiazka", [liczba("gramatyka", "Gramatyka: zadania", "zadania z gramatyki")]),
+      luki: () => KM.kafelCzesci(T.luki, "ksiazka", [liczba("luki", "Luki: zadania", "zadania z lukami")]),
+      zdania: () => KM.kafelCzesci(T.zdania, "karty", [liczba("zdania", "Układanie zdań", "zdania do ułożenia")]),
+      tlumaczenia: () => KM.kafelCzesci(T.tlumaczenia, "slowka", [liczba("tlumaczenia", "Tłumaczenie: zdania", "zdania do tłumaczenia")]),
+      slowka: () => KM.kafelCzesci(T.slowka, "fiszki", [liczba("slowka", "Słówka: polski → " + (enP ? "angielski" : "niemiecki"), "słówka z polskiego")])
+    };
     const glowna = h("div.karta-panel.probne-ustawienia",
       opis,
       KM.sekcjaWyboru("Części", h("div.kafle-czesci",
-        zTekstami ? KM.kafelCzesci(T.sluchanie, "sluchawki", [liczba("prawdafalsz", "Słuchanie: prawda/fałsz", "prawda/fałsz"),
-          enP ? null : liczba("lukiSluchanie", "Słuchanie: luki", "luki"), liczba("pytania", "Słuchanie: pytania", "pytania")]) : null,
-        KM.kafelCzesci(T.luki, "ksiazka", [liczba("luki", "Luki: zadania", "zadania z lukami")]),
-        enP ? null : KM.kafelCzesci(T.zdania, "karty", [liczba("zdania", "Układanie zdań", "zdania do ułożenia")]),
-        KM.kafelCzesci(T.tlumaczenia, "slowka", [liczba("tlumaczenia", "Tłumaczenie: zdania", "zdania do tłumaczenia")]),
-        enP || w.uklad.slowka > 0 ? KM.kafelCzesci(T.slowka, "fiszki", [liczba("slowka", "Słówka: polski → " + (enP ? "angielski" : "niemiecki"), "słówka z polskiego")]) : null,
+        KO.czesciStartu(jez(projekt), w.uklad, { zTekstami, zGramatyka }).map((k) => kafle[k]()),
         wypowiedz), { przypis: "Domyślne liczby zadań zmienisz w Ustawieniach." }),
       KM.sekcjaWyboru("Limit czasu", KM.krokomierz({ etykieta: "Limit czasu w minutach, 0 = bez limitu", krotko: "minut (0 = bez limitu)", wartosc: w.limitMin,
         max: 240, krok: 5, klasa: "wiersz", zmiana: (v) => { w.limitMin = v; odswiez(); } })));
@@ -14875,32 +15384,38 @@ var DT = typeof DT !== "undefined" ? DT : {};
           w.punkty.length && !w.rodzaj ? h("ul.teoria-lista", w.punkty.map((p) => h("li", p))) : null,
           h("p.przypis", "Słowa: ", licz, " (" + cel.opis + ")"), ta);
       }
-      // luki, zdania, tłumaczenia: zadania z zeszytu
+      // luki, zdania, tłumaczenia, przekształcenia: zadania z zeszytu i z gramatyki; od 1.9.1 nad każdym zadaniem jego
+      // polecenie (KO.polecenieZadania), jedno nad grupą zadań z tym samym poleceniem (ułożone obok siebie w KO.ulozProbne)
       let ostPolecenie = null;
       return h("div.karta-panel.kolokwium-czesc", h("h2", cz.tytul), cz.ids.map((id, i) => {
         const z = DT.dane.zadanie(projekt, id);
         if (!z) return null;
         const kl = ci + "." + i;
         const nr = h("span.quiz-nr", String(i + 1));
+        const tekstPol = KO.polecenieZadania(projekt, z);
+        const pol = tekstPol && tekstPol !== ostPolecenie ? h("p.zadanie-polecenie", tekstPol) : null;
+        ostPolecenie = tekstPol;
         if (z.rodzaj === "luka") {
           const pola = z.luki.map((l, j) => {
-            const p = pole(kl + "." + j, DT.ui.poleOdpowiedzi({ jezyk: jez(projekt), size: String(Math.min(26, Math.max(4, ...l.map((f) => f.length)) + 2)), "aria-label": "Zadanie " + (i + 1) + ", luka " + (j + 1) }));
+            const kon = KO.lukaKoncowki(z.tekst, j);
+            const p = pole(kl + "." + j, DT.ui.poleOdpowiedzi({ jezyk: jez(projekt), size: String(kon ? Math.max(2, ...l.map((f) => f.length)) + 1 : Math.min(26, Math.max(4, ...l.map((f) => f.length)) + 2)), "aria-label": "Zadanie " + (i + 1) + ", luka " + (j + 1) + (kon ? " (końcówka)" : "") }));
             p.classList.add("pole-w-zdaniu");
+            if (kon) p.classList.add("pole-koncowka");
             return p;
           });
-          const nowe = z.polecenie !== ostPolecenie;
-          ostPolecenie = z.polecenie;
-          return [nowe ? h("p.zadanie-polecenie", z.polecenie) : null, h("div.kartkowka-wiersz.luka", nr, h("div.zadanie-tekst", KZ().zLukami(z.tekst, pola)))];
+          return [pol, h("div.kartkowka-wiersz.luka", nr, h("div.zadanie-tekst", KZ().zLukami(z.tekst, pola)))];
         }
         if (z.rodzaj === "zdanie") {
-          return h("div.kartkowka-wiersz.zdanie-wiersz", nr, h("div",
-            i === 0 ? h("p.zadanie-polecenie", P(projekt).zdania) : null,
-            h("div.zadanie-elementy", z.elementy.join(" / ")), pole(kl, DT.ui.poleZdania({ jezyk: jez(projekt), rows: "2", "aria-label": "Zdanie " + (i + 1) }))));
+          return [pol, h("div.kartkowka-wiersz.zdanie-wiersz", nr, h("div",
+            h("div.zadanie-elementy", z.elementy.join(" / ")), pole(kl, DT.ui.poleZdania({ jezyk: jez(projekt), rows: "2", "aria-label": "Zdanie " + (i + 1) }))))];
         }
-        if (z.rodzaj === "pisz") return h("div.kartkowka-wiersz.zdanie-wiersz", nr, h("div", h("p.zadanie-polecenie", z.polecenie), pole(kl, DT.ui.poleZdania({ jezyk: jez(projekt), rows: "4", "aria-label": "Zdania na temat" }))));
-        return h("div.kartkowka-wiersz.zdanie-wiersz", nr, h("div",
-          i === 0 ? h("p.zadanie-polecenie", P(projekt).tlumaczenia) : null,
-          h("div.zadanie-pl", z.pl || z.tekst), pole(kl, DT.ui.poleZdania({ jezyk: jez(projekt), rows: "2", "aria-label": "Tłumaczenie " + (i + 1) }))));
+        if (z.rodzaj === "pisz") return [pol, h("div.kartkowka-wiersz.zdanie-wiersz", nr, h("div", pole(kl, DT.ui.poleZdania({ jezyk: jez(projekt), rows: "4", "aria-label": "Zdania na temat" }))))];
+        if (z.rodzaj === "przeksztalc") {
+          return [pol, h("div.kartkowka-wiersz.zdanie-wiersz", nr, h("div",
+            h("div.zadanie-tekst.zadanie-przeksztalc", z.tekst), pole(kl, DT.ui.poleZdania({ jezyk: jez(projekt), rows: "2", "aria-label": "Zadanie " + (i + 1) }))))];
+        }
+        return [pol, h("div.kartkowka-wiersz.zdanie-wiersz", nr, h("div",
+          h("div.zadanie-pl", z.pl || z.tekst), pole(kl, DT.ui.poleZdania({ jezyk: jez(projekt), rows: "2", "aria-label": "Tłumaczenie " + (i + 1) }))))];
       }));
     });
     const oddaj = h("button.przycisk.glowny#oddaj", { type: "button", onclick: async () => {
@@ -14982,8 +15497,10 @@ var DT = typeof DT !== "undefined" ? DT : {};
         }
         const o = odp[kl] || "";
         if (z.rodzaj === "pisz") { pozycje.push({ czesc: ci, typ: "pisz", id, odp: o, punkty: 0, max: 2, auto: false, ocenione: !o.trim() }); return; }
-        const r = KO.sprawdzZdanie(z.wzory, o, ust);
-        pozycje.push({ czesc: ci, typ: z.rodzaj, id, odp: o, punkty: r.ok ? 1 : 0, max: 1, auto: r.ok || r.pusta, ocenione: r.ok || r.pusta, wynik: r });
+        const r = KO.sprawdzZdanie(z.wzory, o, ust, jez(projekt));
+        // zła końcówka albo złe słowo gramatyczne (od 1.9.1): 0 punktów od razu, bez samooceny i bez pół punktu
+        const pewne = r.ok || r.pusta || !!r.gramatyka;
+        pozycje.push({ czesc: ci, typ: z.rodzaj, id, odp: o, punkty: r.ok ? 1 : 0, max: 1, auto: pewne, ocenione: pewne, wynik: r, opis: r.gramatyka ? r.komunikat : undefined });
       });
     });
     // powtórki: zadania ocenione automatycznie od razu, reszta po Twojej ocenie
@@ -15825,27 +16342,33 @@ var DT = typeof DT !== "undefined" ? DT : {};
           zmiana();
         } }), g.nazwa + " (" + DT.dane.kartyWZakresie(projekt, [g.id]).length + ")")));
       // kolokwium: co ma miejsce w planie dnia (reszta zostaje w Ćwiczeniach i Materiałach) i ile to minut dziennie
+      // (od 1.9.1 z prognozy dzień po dniu, tej samej co w Dziś i Postępach; po zmianie liczy się chwilę później)
       const sredniaTekst = h("strong");
-      const odswiezSrednia = () => {
+      let czekaSrednia = null;
+      const liczSrednia = () => {
         if (!kol) return;
-        const sr = DT.kolokwium.sredniaMinut(projekt, Date.now());
+        const pr = DT.postepy.prognozaKolokwium(projekt, Date.now());
+        const sr = pr && pr.srednia != null ? DT.postepy.okolo5(pr.srednia) : null;
         sredniaTekst.textContent = sr == null ? "–" : "średnio ok. " + (sr >= 60 ? Math.floor(sr / 60) + " h " + (sr % 60 ? (sr % 60) + " min" : "") : sr + " min").trim() + " dziennie";
       };
+      const odswiezSrednia = () => { clearTimeout(czekaSrednia); czekaSrednia = setTimeout(liczSrednia, 250); };
       const zakresPlanu = () => {
         const KO = DT.kolokwium, teraz = Date.now(), m = DT.dane.material(projekt) || {};
         const zad = DT.dane.zadania(projekt);
         const grupy = {};
         KO.grupyZadan(projekt).forEach((g) => { grupy[g.id] = g; });
         const zZeszytu = zad.filter((z) => !z.temat && !(grupy[z.grupa] && grupy[z.grupa].pozaPlanem));
-        // koszt pozycji: różnica średnich minut z nią i bez niej
-        const koszt = (z, bez) => { const a = KO.sredniaMinut(projekt, teraz, z), b = KO.sredniaMinut(projekt, teraz, bez); return a != null && b != null ? Math.max(0, a - b) : 0; };
+        // koszt pozycji: różnica średnich minut planu dni z nią i bez niej, w skali prognozy (plan dni liczy powtórki ostrożniej)
+        const prog = DT.postepy.prognozaKolokwium(projekt, teraz), sredniaPlanu = KO.sredniaMinut(projekt, teraz);
+        const skala = prog && prog.srednia != null && sredniaPlanu > 0 ? prog.srednia / sredniaPlanu : 1;
+        const koszt = (z, bez) => { const a = KO.sredniaMinut(projekt, teraz, z), b = KO.sredniaMinut(projekt, teraz, bez); return a != null && b != null ? Math.max(0, Math.round((a - b) * skala)) : 0; };
         const dopisek = (n) => h("small.mniej", n > 0 ? " (ok. " + n + " min dziennie)" : "");
         const rp = () => KO.rodzajePoza(projekt);
         const rodzaje = ["zdanie", "pisz", "luka", "tlumaczenie", "przeksztalc"].filter((r) => zZeszytu.some((z) => z.rodzaj === r));
         const wyp = (m.wypowiedzi || []).filter((w) => !w.dodatkowy);
         const wybraneWyp = () => (Array.isArray(pl.wypowiedzi) ? pl.wypowiedzi : wyp.map((w) => w.id));
         const nGram = (m.gramatyka || []).reduce((a, g) => a + zad.filter((z) => z.temat === g.id).length, 0);
-        odswiezSrednia();
+        liczSrednia();
         return h("fieldset", h("legend", "Zakres planu dnia"),
           h("p.przypis", "Plan do kolokwium: ", sredniaTekst, ". Odznaczone rzeczy zostają w Ćwiczeniach i Materiałach (próbne kolokwium ma wszystkie rodzaje zadań), tylko nie mają miejsca w planie dnia."),
           rodzaje.map((r) => {
@@ -17932,9 +18455,11 @@ var DT = typeof DT !== "undefined" ? DT : {};
 
   function kartaKalendarza(projekt, teraz) {
     const P = DT.postepy;
-    const planDni = P.planDni(projekt, teraz);
+    // kolokwium: dni planu i „Dziś … min” z tej samej ścieżki dnia co na ekranie Dziś (od 1.9.1)
+    const sc = DT.dane.czyKolokwium(projekt) ? P.sciezka(projekt, teraz) : null;
+    const planDni = P.planDni(projekt, teraz, sc);
     const k = P.kalendarz(projekt, teraz, planDni);
-    const mies = P.miesiac(projekt, teraz), seria = P.opisSerii(projekt, teraz), plan = P.planNaPostepach(projekt, teraz, planDni);
+    const mies = P.miesiac(projekt, teraz), seria = P.opisSerii(projekt, teraz), plan = P.planNaPostepach(projekt, teraz, planDni, sc);
     const dniNauki = k.dni.filter((d) => d.sek > 0).length;
     const styl = { "--kolumn": String(k.kolumn) };
     const siatka = h("div.kal-siatka", {
